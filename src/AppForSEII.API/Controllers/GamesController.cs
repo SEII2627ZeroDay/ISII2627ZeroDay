@@ -172,22 +172,5 @@ namespace AppForSEII.API.Controllers
 
             return CreatedAtAction(nameof(GetGame), new { id = newGame.Id }, resultDto);
         }
-
-        [HttpGet]
-        [Route("[action]")]
-        [ProducesResponseType(typeof(IList<GameofUserDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetGameWithoutReferee(string username)
-        {
-            var games = await _context.Games.Include(g => g.Sport).Include(g => g.ResponsibleFor)
-                .Where(g => (g.ResponsibleFor.UserName == username && g.RefereeGroup == null))
-                .Select(g => new GameofUserDTO(g.Id, g.Name, g.Sport.Name))
-                .ToListAsync();
-            if (games == null)
-            {
-                _logger.LogError($"Error: This user has no games without a referee.");
-                return NotFound();
-            }
-            return Ok(games);
-        }
     }
 }
