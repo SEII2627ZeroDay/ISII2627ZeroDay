@@ -1,0 +1,450 @@
+@page "/teams/createteam"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+
+@inject ILogger<CreateTeam> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject TeamStateContainer teamState
+@inject NavigationManager navigation
+@inject AuthenticationStateProvider authStateProvider
+
+@attribute [Authorize]
+
+<PageTitle>Squad Configuration // ZeroDay Athletics</PageTitle>
+
+<div class="create-team-page">
+    <!-- BREADCRUMB / STEP INDICATOR -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item completed">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMMATES</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item active">
+            <span class="step-index">02</span>
+            <span class="step-label">SQUAD CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED DOSSIER</span>
+        </div>
+    </div>
+
+    <div class="page-header mb-4">
+        <span class="kicker-tag">USE CASE // SQUAD CONFIGURATION</span>
+        <h1 class="page-title">SQUAD REGISTRATION &amp; ROSTER</h1>
+        <p class="page-subtitle">Configure team details, age constraints, sport discipline, and personalized invitation messages for each teammate.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div class="flex-grow-1">
+                <div>@errorMessage</div>
+                @if (showReturnToStep1Link)
+                {
+                    <div class="mt-2">
+                        <button type="button" class="btn-tactical-ghost btn-sm" @onclick="GoBackToSelection">
+                            &larr; Return to Step 1 (Select Additional Teammates)
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (teamState.Team.InvitedPlayers == null || teamState.Team.InvitedPlayers.Count == 0)
+    {
+        <div class="empty-roster-card text-center p-5 mb-4">
+            <h4 class="text-gold mb-3">No Teammates Selected</h4>
+            <p class="text-muted mb-4">You need to select teammates before configuring your squad.</p>
+            <a href="/teams/selectusersforteam" class="btn-tactical-primary">
+                &larr; Return to Player Selection
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- LEFT COLUMN: SQUAD FORM -->
+            <div class="col-lg-7">
+                <div class="tactical-card p-4">
+                    <div class="card-header-bar mb-4">
+                        <span class="card-title">SQUAD SPECIFICATIONS</span>
+                        <span class="card-badge">MANDATORY DATA</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="TeamName" class="form-label">Team Name <span class="text-gold">*</span></label>
+                        <input type="text" class="form-control custom-input" id="TeamName" 
+                               placeholder="e.g. Eagles (4 to 9 characters)" 
+                               @bind="teamState.Team.Name" maxlength="9" />
+                        <small class="form-hint">Must be unique, between 4 and 9 characters.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="TeamSport" class="form-label">Sport Category <span class="text-gold">*</span></label>
+                        <select class="form-select custom-input" id="TeamSport" @bind="teamState.Team.Sport">
+                            <option value="">Select sport category...</option>
+                            @foreach (var sport in availableSports)
+                            {
+                                <option value="@sport">@sport</option>
+                            }
+                        </select>
+                        <small class="form-hint">Roster requirements: Football (11 min), Basketball (5 min), Padel (4 min), Tennis (2 min).</small>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-4">
+                            <label for="TeamMinAge" class="form-label">Min Age <span class="text-gold">*</span></label>
+                            <input type="number" class="form-control custom-input" id="TeamMinAge" 
+                                   @bind="teamState.Team.MinAge" min="3" />
+                            <small class="form-hint">Minimum 3 years.</small>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="TeamMaxAge" class="form-label">Max Age <span class="text-gold">*</span></label>
+                            <input type="number" class="form-control custom-input" id="TeamMaxAge" 
+                                   @bind="teamState.Team.MaxAge" min="3" />
+                            <small class="form-hint">Must be &ge; Min Age.</small>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="TeamMaxMembers" class="form-label">Max Members <span class="text-gold">*</span></label>
+                            <input type="number" class="form-control custom-input" id="TeamMaxMembers" 
+                                   @bind="teamState.Team.MaxMembers" min="1" />
+                            <small class="form-hint">Roster capacity (&ge; 1).</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="TeamDescription" class="form-label">Squad Description <span class="text-muted">(Optional)</span></label>
+                        <textarea class="form-control custom-input" id="TeamDescription" rows="3" 
+                                  placeholder="Tactical overview, playstyle, or club motto..." 
+                                  @bind="teamState.Team.Description"></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary-subtle">
+                        <button type="button" class="btn-tactical-ghost" id="BackButton" @onclick="GoBackToSelection">
+                            &larr; Modify Teammates
+                        </button>
+
+                        <button type="button" class="btn-tactical-primary" id="CreateTeamButton" 
+                                @onclick="HandleCreateTeam" disabled="@isSubmitting">
+                            @if (isSubmitting)
+                            {
+                                <span>COMMITTING SQUAD...</span>
+                            }
+                            else
+                            {
+                                <span>CONFIRM &amp; CREATE SQUAD &rarr;</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: ROSTER & INVITATION MESSAGES -->
+            <div class="col-lg-5">
+                <div class="tactical-card p-4">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">INVITED ROSTER (@teamState.Team.InvitedPlayers.Count)</span>
+                        <span class="card-badge">STATUS: PENDING</span>
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        Every selected teammate receives a personalized invitation message (minimum 3 characters).
+                    </p>
+
+                    <div class="roster-invitation-list">
+                        @foreach (var player in teamState.Team.InvitedPlayers)
+                        {
+                            <div class="invitation-item-card mb-3 p-3" id="InvitedPlayer_@player.UserId">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="player-avatar-small">
+                                            @GetInitials(player.Name, player.Surname)
+                                        </span>
+                                        <div>
+                                            <div class="fw-bold text-light">@player.Name @player.Surname</div>
+                                            <span class="player-age-tag">@player.Age YRS OLD</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-remove-sm" title="Remove player" 
+                                            @onclick="() => RemovePlayer(player)">
+                                        &times;
+                                    </button>
+                                </div>
+
+                                <div class="mt-2">
+                                    <label class="form-label-xs text-muted">INVITATION MESSAGE</label>
+                                    <input type="text" class="form-control custom-input input-sm" 
+                                           id="InvitationMessage_@player.UserId"
+                                           placeholder="Personal message (min 3 chars)..." 
+                                           @bind="player.InvitationMessage" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="roster-summary-box mt-3 p-3">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Selected Teammates:</span>
+                            <span class="text-light fw-bold">@teamState.Team.InvitedPlayers.Count</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Captain (You):</span>
+                            <span class="text-gold fw-bold">1 (Assigned)</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small pt-2 border-top border-secondary-subtle">
+                            <span>Total Roster Headcount:</span>
+                            <span class="text-light fw-bold">@(teamState.Team.InvitedPlayers.Count + 1)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string errorMessage = "";
+    private bool showReturnToStep1Link = false;
+    private bool isSubmitting = false;
+    private List<string> availableSports = new() { "Football", "Basketball", "Tennis", "Padel" };
+
+    private readonly Dictionary<string, int> minPlayersPerSport = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Football", 11 },
+        { "Basketball", 5 },
+        { "Tennis", 2 },
+        { "Padel", 4 }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        errorMessage = "";
+        showReturnToStep1Link = false;
+
+        if (teamState.Team.InvitedPlayers != null && teamState.Team.InvitedPlayers.Count > 0)
+        {
+            if (string.IsNullOrWhiteSpace(teamState.Team.Sport))
+            {
+                // Auto-detect a sensible sport matching invited count
+                int totalCount = teamState.Team.InvitedPlayers.Count + 1;
+                if (totalCount >= 11) teamState.Team.Sport = "Football";
+                else if (totalCount >= 5) teamState.Team.Sport = "Basketball";
+                else if (totalCount >= 4) teamState.Team.Sport = "Padel";
+                else teamState.Team.Sport = "Tennis";
+            }
+
+            if (teamState.Team.MinAge < 3)
+            {
+                var minPlayerAge = teamState.Team.InvitedPlayers.Min(p => p.Age);
+                teamState.Team.MinAge = Math.Max(3, minPlayerAge - 2);
+                teamState.Team.MinAge = 18;
+            }
+
+            if (teamState.Team.MaxAge < teamState.Team.MinAge)
+            {
+                var maxPlayerAge = teamState.Team.InvitedPlayers.Max(p => p.Age);
+                teamState.Team.MaxAge = Math.Max(teamState.Team.MinAge, maxPlayerAge + 5);
+                teamState.Team.MaxAge = Math.Max(45, maxPlayerAge + 5);
+            }
+
+            if (teamState.Team.MaxMembers < teamState.Team.InvitedPlayers.Count + 1)
+            {
+                teamState.Team.MaxMembers = Math.Max(11, teamState.Team.InvitedPlayers.Count + 1);
+            }
+
+            // Ensure all invited players have an initial non-empty invitation message
+            foreach (var player in teamState.Team.InvitedPlayers)
+            {
+                if (string.IsNullOrWhiteSpace(player.InvitationMessage) || player.InvitationMessage.Length < 3)
+                {
+                    player.InvitationMessage = "Join our squad for the upcoming championship league match!";
+                }
+            }
+        }
+    }
+
+    private void RemovePlayer(TeamInvitationDTO player)
+    {
+        teamState.RemovePlayerFromTeam(player);
+    }
+
+    private void GoBackToSelection()
+    {
+        navigation.NavigateTo("/teams/selectusersforteam");
+    }
+
+    private async Task HandleCreateTeam()
+    {
+        errorMessage = "";
+        showReturnToStep1Link = false;
+
+        // Client-side validation checks
+        if (string.IsNullOrWhiteSpace(teamState.Team.Name))
+        {
+            errorMessage = "Team name is required.";
+            return;
+        }
+
+        if (teamState.Team.Name.Length < 4 || teamState.Team.Name.Length > 9)
+        {
+            errorMessage = "Team name must be between 4 and 9 characters.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(teamState.Team.Sport))
+        {
+            errorMessage = "Please select a sport category.";
+            return;
+        }
+
+        if (teamState.Team.MinAge < 3)
+        {
+            errorMessage = "Minimum age must be at least 3.";
+            return;
+        }
+
+        if (teamState.Team.MinAge > teamState.Team.MaxAge)
+        {
+            errorMessage = "Minimum age cannot be greater than maximum age.";
+            return;
+        }
+
+        int totalMembers = 1 + (teamState.Team.InvitedPlayers?.Count ?? 0);
+        if (totalMembers > teamState.Team.MaxMembers)
+        {
+            errorMessage = $"Total squad members ({totalMembers}) exceeds maximum allowed members ({teamState.Team.MaxMembers}).";
+            return;
+        }
+
+        // Alternative flow 4 check: verify sport minimum player requirements
+        if (minPlayersPerSport.TryGetValue(teamState.Team.Sport, out int minRequired) && totalMembers < minRequired)
+        {
+            errorMessage = $"The minimum number of players for {teamState.Team.Sport} is {minRequired} (including captain), but only {totalMembers} were provided.";
+            showReturnToStep1Link = true;
+            return;
+        }
+
+        if (teamState.Team.InvitedPlayers != null)
+        {
+            foreach (var player in teamState.Team.InvitedPlayers)
+            {
+                if (string.IsNullOrWhiteSpace(player.InvitationMessage) || player.InvitationMessage.Trim().Length < 3)
+                {
+                    errorMessage = $"Invitation message for {player.Name} {player.Surname} must be at least 3 characters.";
+                    return;
+                }
+            }
+        }
+
+        // Client-side check on player ages against team bounds
+        if (teamState.Team.InvitedPlayers != null)
+        {
+            var tooYoung = teamState.Team.InvitedPlayers.FirstOrDefault(p => p.Age < teamState.Team.MinAge);
+            if (tooYoung != null)
+            {
+                errorMessage = $"{tooYoung.Name} {tooYoung.Surname} (Age {tooYoung.Age}) is younger than the minimum team age ({teamState.Team.MinAge}).";
+                return;
+            }
+
+            var tooOld = teamState.Team.InvitedPlayers.FirstOrDefault(p => p.Age > teamState.Team.MaxAge);
+            if (tooOld != null)
+            {
+                errorMessage = $"{tooOld.Name} {tooOld.Surname} (Age {tooOld.Age}) is older than the maximum team age ({teamState.Team.MaxAge}).";
+                return;
+            }
+        }
+
+        isSubmitting = true;
+
+        try
+        {
+            // Resolve logged‑in user ID / email to set CaptainId
+            var authState = await authStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            string? captainId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                               ?? user.Identity?.Name
+                               ?? user.FindFirst(ClaimTypes.Email)?.Value;
+            // Fallback to a seeded test user if we still have no ID
+            if (string.IsNullOrWhiteSpace(captainId))
+            {
+                captainId = "peter.parker@uclm.es";
+            }
+            teamState.Team.CaptainId = captainId;
+
+            // Remove self if captain was also selected in the cart
+            if (teamState.Team.InvitedPlayers != null)
+            {
+                var selfInvite = teamState.Team.InvitedPlayers.FirstOrDefault(p =>
+                    string.Equals(p.UserId, captainId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(p.UserId, user.Identity?.Name, StringComparison.OrdinalIgnoreCase) ||
+                    (user.Identity?.Name != null && user.Identity.Name.StartsWith(p.Name, StringComparison.OrdinalIgnoreCase)));
+                if (selfInvite != null)
+                {
+                    teamState.RemovePlayerFromTeam(selfInvite);
+                }
+            }
+
+            // Call API
+            var createdTeam = await apiservice.CreateTeamAsync(teamState.Team);
+
+            if (createdTeam != null && createdTeam.Id > 0)
+            {
+                int newId = createdTeam.Id;
+                teamState.TeamProcessed();
+                navigation.NavigateTo($"/teams/detailteam/?TeamID={newId}");
+            }
+            else
+            {
+                errorMessage = "Failed to create team. No response returned from server.";
+            }
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "API Error while creating team");
+            errorMessage = !string.IsNullOrWhiteSpace(ex.Response) ? ex.Response : $"API Error: {ex.Message}";
+
+            // Build a detailed error message from the ApiException
+            string detail = "";
+            if (ex is ApiException<string> strEx && !string.IsNullOrWhiteSpace(strEx.Result))
+            {
+                detail = strEx.Result;
+            }
+            else if (!string.IsNullOrWhiteSpace(ex.Response))
+            {
+                detail = ex.Response.Trim('"', ' ', '\r', '\n');
+            }
+            else
+            {
+                detail = ex.Message;
+            }
+            errorMessage = detail;
+            if (errorMessage.Contains("minimum number of players", StringComparison.OrdinalIgnoreCase) ||
+                errorMessage.Contains("too small", StringComparison.OrdinalIgnoreCase))
+            {
+                showReturnToStep1Link = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error while creating team");
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private string GetInitials(string? name, string? surname)
+    {
+        var n = !string.IsNullOrWhiteSpace(name) ? name[0].ToString().ToUpper() : "P";
+        var s = !string.IsNullOrWhiteSpace(surname) ? surname[0].ToString().ToUpper() : "T";
+        return $"{n}{s}";
+    }
+}

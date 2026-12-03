@@ -1,88 +1,63 @@
-﻿@implements IDisposable
-
+@implements IDisposable
 @inject NavigationManager NavigationManager
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">AppForSEII.Web</a>
-    </div>
-</div>
+<nav class="athletic-navbar">
+    <div class="nav-inner">
+        <a class="nav-brand" href="">
+            <span class="brand-mark">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 18L10 6H14L8 18H4Z" fill="#C8FF00"/>
+                    <path d="M11 18L17 6H21L15 18H11Z" fill="#FAFAFA"/>
+                </svg>
+            </span>
+            <span class="brand-text">APPFORSEII</span>
+        </a>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+        <button class="mobile-toggle" @onclick="ToggleMenu" aria-label="Toggle navigation">
+            <span class="toggle-line"></span>
+            <span class="toggle-line"></span>
+        </button>
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+        <div class="nav-links-group @(menuOpen ? "open" : "")">
+            <NavLink class="nav-item-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">
+                HOME
+            </NavLink>
+            <NavLink class="nav-item-link" href="teams/selectusersforteam" @onclick="CloseMenu">
+                BUILD TEAM
+            </NavLink>
+            <NavLink class="nav-item-link" href="referees/selectrefereesforrefereegroup" @onclick="CloseMenu">
+                ASSIGN REFEREES
+            </NavLink>
+            <NavLink class="nav-item-link" href="auth" @onclick="CloseMenu">
+                AUTH
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/teams/selectusersforteam" id="CreateTeam">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Create Team
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/referees/selectrefereesforrefereegroup" id="AddReferees">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Add Referees
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
-            </NavLink>
-        </div>
-
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
+        <div class="nav-auth-group @(menuOpen ? "open" : "")">
+            <AuthorizeView>
+                <Authorized>
+                    <a class="auth-user-pill" href="Account/Manage" @onclick="CloseMenu">
+                        <span class="auth-dot"></span>
+                        <span>@context.User.Identity?.Name</span>
+                    </a>
+                    <form action="Account/Logout" method="post" class="m-0">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
-                        </button>
+                        <button type="submit" class="btn-auth-logout">LOGOUT</button>
                     </form>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
-    </nav>
-</div>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="btn-auth-ghost" href="Account/Login" @onclick="CloseMenu">LOGIN</a>
+                    <a class="btn-auth-volt" href="Account/Register" @onclick="CloseMenu">JOIN</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+</nav>
 
 @code {
     private string? currentUrl;
+    private bool menuOpen = false;
 
     protected override void OnInitialized()
     {
@@ -93,12 +68,15 @@
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        menuOpen = false;
         StateHasChanged();
     }
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+    private void CloseMenu() => menuOpen = false;
 
     public void Dispose()
     {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
-
