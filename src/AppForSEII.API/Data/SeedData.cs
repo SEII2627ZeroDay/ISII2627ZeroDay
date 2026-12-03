@@ -457,8 +457,20 @@ public class SeedData
                 ("pablo@uclm.es", "Football", 5),
                 ("lucia@uclm.es", "Football", 4),
                 ("marcos@uclm.es", "Basketball", 4),
+                ("diego@uclm.es", "Basketball", 4),
+                ("carmen@uclm.es", "Basketball", 5),
+                ("pablo@uclm.es", "Basketball", 3),
+                ("lucia@uclm.es", "Basketball", 4),
                 ("alba@uclm.es", "Tennis", 5),
                 ("raul@uclm.es", "Padel", 4)
+                ("marcos@uclm.es", "Tennis", 4),
+                ("diego@uclm.es", "Tennis", 3),
+                ("carmen@uclm.es", "Tennis", 4),
+                ("raul@uclm.es", "Padel", 4),
+                ("pablo@uclm.es", "Padel", 4),
+                ("lucia@uclm.es", "Padel", 5),
+                ("alba@uclm.es", "Padel", 4),
+                ("sofia@uclm.es", "Padel", 3)
             };
 
             foreach (var (userEmail, sportName, skill) in extraInterests)

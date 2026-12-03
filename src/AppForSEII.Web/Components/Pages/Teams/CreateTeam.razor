@@ -370,6 +370,9 @@
             string? captainId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
                                ?? user.Identity?.Name
                                ?? user.FindFirst(ClaimTypes.Email)?.Value;
+            string? captainId = user.Identity?.Name
+                               ?? user.FindFirst(ClaimTypes.Email)?.Value
+                               ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             // Fallback to a seeded test user if we still have no ID
             if (string.IsNullOrWhiteSpace(captainId))
             {

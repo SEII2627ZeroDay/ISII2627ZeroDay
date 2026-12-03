@@ -94,6 +94,12 @@ if (connection2Database == "SQLite")
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.EnsureCreated();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    if (userManager.FindByNameAsync("peter.parker@uclm.es").Result == null)
+    {
+        var user = new ApplicationUser { UserName = "peter.parker@uclm.es", Email = "peter.parker@uclm.es", EmailConfirmed = true };
+        userManager.CreateAsync(user, "Password123!").Wait();
+    }
 }
 
 // Configure the HTTP request pipeline.
