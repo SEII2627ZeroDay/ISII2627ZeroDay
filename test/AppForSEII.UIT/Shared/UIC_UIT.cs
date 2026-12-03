@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
+using Microsoft.VisualStudio.TestPlatform.Utilities;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Edge;
@@ -27,7 +27,7 @@ namespace AppForSEII.UIT.Shared
         public string _URI {
             get {
                 //set url of your web page 
-                return "https://localhost:7081/";
+                return "http://localhost:5174/";
             }
         }
 
@@ -72,7 +72,7 @@ namespace AppForSEII.UIT.Shared
             _driver.FindElement(By.Name("Input.Password"))
                 .SendKeys(password);
 
-            _driver.FindElement(By.XPath("/html/body/div[1]/main/article/div/div[1]/section/form/div[4]/button"))
+            _driver.FindElement(By.CssSelector("main button[type='submit']"))
                 .Click();
         }
 
