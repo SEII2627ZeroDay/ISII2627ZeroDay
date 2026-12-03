@@ -42,6 +42,7 @@ string? connection2Database = builder.Configuration.GetValue(typeof(string), "DB
 switch (connection2Database) {
     case "SQLite":
         var _connection = new SqliteConnection("Filename=:memory:");
+        _connection.Open();
         //connection in case a persistent database is required
         //DbConnection _connection = new SqliteConnection("Data Source=Application.db;Cache=Shared");
         _connection.Open();
@@ -87,6 +88,13 @@ builder.Services.AddScoped<TeamStateContainer>();
 builder.Services.AddScoped<RefereeGroupStateContainer>();
 
 var app = builder.Build();
+
+if (connection2Database == "SQLite")
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.EnsureCreated();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

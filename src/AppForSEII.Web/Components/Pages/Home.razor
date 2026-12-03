@@ -1,7 +1,441 @@
-﻿@page "/"
+@page "/"
+@implements IAsyncDisposable
+@using AppForSEII.Web.API
+@inject IAppForSEIIAPIClient ApiClient
+@inject IJSRuntime JS
+@inject ILogger<Home> Logger
 
-<PageTitle>Home</PageTitle>
+<PageTitle>APPFORSEII // Athletic Operations Platform</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="v2-home">
+    <!-- SCENE 1: HERO — GOKU & SAILOR MOON + CAMERA PUSH -->
+    <section class="scene-hero" @ref="heroRef">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
 
-Welcome to your new app.
+        <div class="hero-pitch-wrap" aria-hidden="true">
+            <div class="hero-pitch-lines">
+                <svg viewBox="0 0 1200 600" fill="none" preserveAspectRatio="xMidYMid meet">
+                    <rect class="pitch-svg-shape" x="100" y="60" width="1000" height="480" stroke="rgba(200,255,0,0.22)" stroke-width="2" />
+                    <line class="pitch-svg-shape" x1="600" y1="60" x2="600" y2="540" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+                    <circle class="pitch-svg-shape" cx="600" cy="300" r="110" stroke="rgba(200,255,0,0.32)" stroke-width="2.5" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="hero-container hero-split">
+            <div class="hero-visual">
+                <img src="/images/hero-goku-sailor.png" alt="Athletes sprinting on pitch" class="hero-characters" />
+            </div>
+
+            <div class="hero-copy">
+                <div class="hero-eyebrow">
+                    <span class="pulse-dot"></span>
+                    <span>UCLM ATHLETIC CIRCUIT · LIVE OPERATIONS</span>
+                </div>
+
+                <h1 class="hero-display">
+                    <span class="hero-line-1">BUILT FOR</span>
+                    <span class="hero-line-2 text-volt">THE PITCH.</span>
+                </h1>
+
+                <p class="hero-sub">
+                    Draft verified athletes by sport and skill, assemble competitive squads with strict roster rules, and deploy certified referee delegations.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="/teams/selectusersforteam" class="btn-volt">
+                        <span>BUILD YOUR SQUAD</span>
+                        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                    <a href="/referees/selectrefereesforrefereegroup" class="btn-outline-athletic">
+                        <span>ASSIGN REFEREES</span>
+                    </a>
+                </div>
+
+                <div class="hero-metrics">
+                    <div class="metric-block">
+                        <span class="metric-num" data-countup data-target="@athletes.Count">@athletes.Count.ToString("D2")</span>
+                        <span class="metric-label">REGISTERED ATHLETES</span>
+                    </div>
+                    <div class="metric-sep"></div>
+                    <div class="metric-block">
+                        <span class="metric-num" data-countup data-target="@sportsList.Count">@sportsList.Count.ToString("D2")</span>
+                        <span class="metric-label">ACTIVE SPORTS</span>
+                    </div>
+                    <div class="metric-sep"></div>
+                    <div class="metric-block">
+                        <span class="metric-num" data-countup data-target="@refereesCount">@refereesCount.ToString("D2")</span>
+                        <span class="metric-label">AVAILABLE REFEREES</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCENE 2: THREE WORKFLOWS — HORIZONTAL PINNED TRACK -->
+    <section class="scene-workflows overlap-layer" @ref="workflowsRef">
+        <div class="wf-progress-bar" aria-hidden="true">
+            <div class="wf-progress-fill"></div>
+        </div>
+
+        <div class="workflows-track">
+            <!-- PANEL 01 -->
+            <article class="wf-panel">
+                <div class="wf-panel-num" aria-hidden="true">01</div>
+                <div class="wf-panel-photo" style="background-image: url('/images/squad-action.jpg');" aria-hidden="true"></div>
+                <div class="wf-panel-body">
+                    <span class="wf-kicker">PROTOCOL 01 // SQUAD BUILDER</span>
+                    <h2 class="wf-title">BUILD YOUR TEAM</h2>
+                    <p class="wf-desc">
+                        Scout registered players by sport and skill rating (1–5). Send personalized invitations, configure age brackets, and take the captain's armband.
+                    </p>
+                    <a href="/teams/selectusersforteam" class="btn-volt">LAUNCH DRAFT →</a>
+                </div>
+            </article>
+
+            <!-- PANEL 02 -->
+            <article class="wf-panel">
+                <div class="wf-panel-num" aria-hidden="true">02</div>
+                <div class="wf-panel-photo" style="background-image: url('/images/hero-stadium.jpg');" aria-hidden="true"></div>
+                <div class="wf-panel-body">
+                    <span class="wf-kicker">PROTOCOL 02 // MATCHDAY OPS</span>
+                    <h2 class="wf-title">SCHEDULE MATCHES</h2>
+                    <p class="wf-desc">
+                        Lock in official dates, venues, and sport rules. Invite competing squads and publish verified matchday fixtures.
+                    </p>
+                    <a href="/teams/listteamforgame" class="btn-outline-athletic">VIEW TEAMS FOR GAME →</a>
+                </div>
+            </article>
+
+            <!-- PANEL 03 -->
+            <article class="wf-panel">
+                <div class="wf-panel-num" aria-hidden="true">03</div>
+                <div class="wf-panel-photo" style="background-image: url('/images/referee-ops.jpg');" aria-hidden="true"></div>
+                <div class="wf-panel-body">
+                    <span class="wf-kicker">PROTOCOL 03 // COMPETITION INTEGRITY</span>
+                    <h2 class="wf-title">ASSIGN REFEREES</h2>
+                    <p class="wf-desc">
+                        Filter certified officials by sport and years of experience, assemble a referee group, and assign them to unassigned fixtures.
+                    </p>
+                    <a href="/referees/selectrefereesforrefereegroup" class="btn-volt">OPEN REFEREE OPS →</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- SCENE 3: ATHLETES — 3D CARD DECK -->
+    <section class="scene-deck overlap-layer" @ref="deckRef">
+        <div class="deck-header">
+            <span class="section-tag">LIVE ROSTER // 3D SCOUTING DECK</span>
+            <h2 class="section-title">ACTIVE ATHLETE POOL</h2>
+        </div>
+
+        @if (isLoading)
+        {
+            <div class="deck-empty">LOADING LIVE ATHLETE ROSTER...</div>
+        }
+        else if (athletes.Count == 0)
+        {
+            <div class="deck-empty">NO ATHLETES CURRENTLY REGISTERED.</div>
+        }
+        else
+        {
+            <div class="deck-stage">
+                @foreach (var player in athletes.Take(6))
+                {
+                    var initials = $"{(string.IsNullOrEmpty(player.Name) ? "A" : player.Name[0])}{(string.IsNullOrEmpty(player.Surname) ? "P" : player.Surname[0])}".ToUpper();
+                    var sportImg = GetSportImage(player.Name, player.Sport);
+                    <div class="deck-card">
+                        <div class="deck-card-inner" style="background-image: url('@sportImg');">
+                            <div class="deck-card-scrim" aria-hidden="true"></div>
+                            <div class="deck-card-top">
+                                <span class="tile-sport">@(string.IsNullOrWhiteSpace(player.Sport) ? "GENERAL" : player.Sport.ToUpper())</span>
+                                <span class="tile-age">AGE @player.Age</span>
+                            </div>
+                            <div class="deck-initials" aria-hidden="true">@initials</div>
+                            <div class="deck-card-bottom">
+                                <div class="tile-name">@player.Name @player.Surname</div>
+                                <div class="tile-skill">
+                                    <span class="skill-label">SKILL</span>
+                                    <div class="skill-bars">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="skill-bar @(i <= player.Skill ? "filled" : "")"></span>
+                                        }
+                                    </div>
+                                    <span class="skill-val">@player.Skill/5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <!-- SCENE 4: MATCH — 3D FIXTURE BOARD -->
+    <section class="scene-fixture overlap-layer" @ref="fixtureRef">
+        <div class="fixture-container">
+            <span class="section-tag">MATCHDAY TELEMETRY // FIXTURE BOARD</span>
+
+            @if (featuredGame != null)
+            {
+                var dateDay = featuredGame.Date.ToString("dd");
+                var dateMonth = featuredGame.Date.ToString("MMM").ToUpper();
+                var dateTime = featuredGame.Date.ToString("HH:mm");
+                var teamAName = featuredTeams.Count > 0 ? featuredTeams[0].Name : "HOME SQUAD";
+                var teamBName = featuredTeams.Count > 1 ? featuredTeams[1].Name : "AWAY SQUAD";
+
+                <div class="fixture-digits">
+                    <span class="flap-box" data-flap>@dateDay</span>
+                    <span class="flap-box" data-flap>@dateMonth</span>
+                    <span class="flap-box flap-volt" data-flap>@dateTime</span>
+                </div>
+
+                <div class="fixture-matchup">
+                    <div class="fixture-team fixture-team-a">@teamAName.ToUpper()</div>
+                    <div class="fixture-vs">VS</div>
+                    <div class="fixture-team fixture-team-b">@teamBName.ToUpper()</div>
+                </div>
+
+                <div class="fixture-meta">
+                    <span>@featuredGame.Name.ToUpper()</span>
+                    <span>·</span>
+                    <span>@featuredGame.SportName.ToUpper()</span>
+                    <span>·</span>
+                    <span>@featuredGame.Place.ToUpper()</span>
+                </div>
+            }
+            else
+            {
+                <div class="fixture-digits">
+                    <span class="flap-box" data-flap>00</span>
+                    <span class="flap-box" data-flap>TBA</span>
+                    <span class="flap-box flap-volt" data-flap>--:--</span>
+                </div>
+                <div class="fixture-matchup">
+                    <div class="fixture-team fixture-team-a">OPEN</div>
+                    <div class="fixture-vs">VS</div>
+                    <div class="fixture-team fixture-team-b">CHALLENGER</div>
+                </div>
+                <p class="fixture-empty-note">No scheduled fixtures found yet. Assemble your squad and kick off the first match.</p>
+                <a href="/teams/selectusersforteam" class="btn-volt">BUILD A TEAM FIRST →</a>
+            }
+        </div>
+    </section>
+
+    <!-- SCENE 5: OFFICIALS — APPLE-STYLE TEXT-MASK ZOOM -->
+    <section class="scene-officials overlap-layer" @ref="refereesRef">
+        <div class="officials-bg" aria-hidden="true"></div>
+        <div class="officiated-mask" aria-hidden="true">
+            <span>OFFICIATED.</span>
+        </div>
+
+        <div class="referees-overlay">
+            <span class="section-tag">CERTIFIED DELEGATIONS</span>
+            <h2 class="officials-title">@refereesCount.ToString("D2") VERIFIED REFEREES READY</h2>
+            <p class="officials-sub">
+                Assign neutral, sport-certified referee groups to any scheduled fixture awaiting officiating.
+            </p>
+            <a href="/referees/selectrefereesforrefereegroup" class="btn-volt">ASSIGN REFEREE GROUP →</a>
+        </div>
+    </section>
+
+    <!-- SCENE 6: OUTRO — VELOCITY-REACTIVE MARQUEE -->
+    <section class="scene-outro overlap-layer" @ref="outroRef">
+        <div class="marquee-wrap" aria-hidden="true">
+            <div class="marquee-track">
+                @for (int r = 0; r < 2; r++)
+                {
+                    @foreach (var sport in (sportsList.Count > 0 ? sportsList : new List<string> { "FOOTBALL", "BASKETBALL", "TENNIS", "PADEL" }))
+                    {
+                        <span class="marquee-word">@sport.ToUpper()</span>
+                        <span class="marquee-dot">//</span>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="outro-cta">
+            <h2 class="outro-headline">READY FOR KICK-OFF.</h2>
+            <div class="hero-actions justify-content-center">
+                <a href="/teams/selectusersforteam" class="btn-volt">START TEAM DRAFT →</a>
+                <a href="/referees/selectrefereesforrefereegroup" class="btn-outline-athletic">ASSIGN REFEREES</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    private ElementReference heroRef;
+    private ElementReference workflowsRef;
+    private ElementReference deckRef;
+    private ElementReference fixtureRef;
+    private ElementReference refereesRef;
+    private ElementReference outroRef;
+
+    private IJSObjectReference? coreMod;
+    private IJSObjectReference? heroMod;
+    private IJSObjectReference? workflowsMod;
+    private IJSObjectReference? deckMod;
+    private IJSObjectReference? fixtureMod;
+    private IJSObjectReference? refereesMod;
+    private IJSObjectReference? outroMod;
+
+    private List<ApplicationUserForTeamDTO> athletes = new();
+    private List<string> sportsList = new();
+    private List<TeamDetailDTO> featuredTeams = new();
+    private GameDetailDTO? featuredGame;
+    private int refereesCount = 0;
+    private bool isLoading = true;
+    private bool dataLoaded = false;
+    private bool motionInitialized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    var res = await ApiClient.GetUsersForTeamAsync(null, null);
+                    if (res != null && res.Count > 0)
+                    {
+                        athletes = res.Where(u => !string.IsNullOrWhiteSpace(u.Name)).ToList();
+                        sportsList = athletes
+                            .Where(u => !string.IsNullOrWhiteSpace(u.Sport))
+                            .Select(u => u.Sport)
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
+                        break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Attempt {Attempt} loading athletes failed", attempt + 1);
+                    if (attempt == 0) await Task.Delay(350);
+                }
+            }
+
+            var refIds = new HashSet<string>();
+            foreach (var sid in new[] { 1, 2, 3, 4 })
+            {
+                await SafeRun(async () =>
+                {
+                    var refs = await ApiClient.GetRefereesForRefereeGroupAsync(sid, null);
+                    if (refs != null)
+                    {
+                        foreach (var r in refs) refIds.Add(r.Id);
+                    }
+                });
+            }
+            refereesCount = refIds.Count;
+
+            await SafeRun(async () =>
+            {
+                var tms = await ApiClient.GetTeamsForGameAsync(null, null);
+                if (tms != null) featuredTeams = tms.ToList();
+            });
+
+            await SafeRun(async () =>
+            {
+                featuredGame = await ApiClient.GetGameAsync(1);
+            });
+        }
+        finally
+        {
+            isLoading = false;
+            dataLoaded = true;
+        }
+    }
+
+    private static string GetSportImage(string? name, string? sport)
+    {
+        var n = (name ?? "").Trim().ToLowerInvariant();
+        var s = (sport ?? "").Trim().ToLowerInvariant();
+        bool isFemale = n is "elena" or "sofía" or "sofia" or "laura" or "lucía" or "lucia" or "maría" or "maria" or "paula" or "ana" or "sara";
+
+        if (n is "ana" or "sofía" or "sofia")
+        {
+            return "/images/athlete-female-tennis.jpg";
+        }
+
+        if (isFemale)
+        {
+            return s switch
+            {
+                "tennis" or "padel" => "/images/athlete-female-tennis.jpg",
+                _ => "/images/athlete-female-basketball.jpg"
+            };
+        }
+
+        return s switch
+        {
+            "football" => "/images/sport-football.jpg",
+            "basketball" => "/images/sport-basketball.jpg",
+            "tennis" => "/images/sport-tennis.jpg",
+            "padel" => "/images/sport-padel.jpg",
+            _ => "/images/athlete-solo-male.jpg"
+        };
+    }
+
+    private static async Task SafeRun(Func<Task> action)
+    {
+        try { await action(); } catch { /* Graceful fallback when entity not present */ }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (dataLoaded && !motionInitialized)
+        {
+            motionInitialized = true;
+            try
+            {
+                coreMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/core.js");
+                heroMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/hero.js");
+                workflowsMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/workflows.js");
+                deckMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/deck.js");
+                fixtureMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/fixture.js");
+                refereesMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/referees.js");
+                outroMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/outro.js");
+
+                await heroMod.InvokeVoidAsync("init", heroRef);
+                await workflowsMod.InvokeVoidAsync("init", workflowsRef);
+                await deckMod.InvokeVoidAsync("init", deckRef);
+                await fixtureMod.InvokeVoidAsync("init", fixtureRef);
+                await refereesMod.InvokeVoidAsync("init", refereesRef);
+                await outroMod.InvokeVoidAsync("init", outroRef);
+                await coreMod.InvokeVoidAsync("refreshScrollTriggers");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Motion init warning: {ex.Message}");
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        var mods = new[] { heroMod, workflowsMod, deckMod, fixtureMod, refereesMod, outroMod };
+        foreach (var m in mods)
+        {
+            if (m != null)
+            {
+                try
+                {
+                    await m.InvokeVoidAsync("destroy");
+                    await m.DisposeAsync();
+                }
+                catch { }
+            }
+        }
+        if (coreMod != null)
+        {
+            try { await coreMod.DisposeAsync(); } catch { }
+        }
+    }
+}

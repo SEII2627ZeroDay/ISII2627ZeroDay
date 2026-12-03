@@ -1,0 +1,316 @@
+@page "/teams/detailteam/{id:int}"
+@page "/teams/detailteam"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<DetailTeam> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject NavigationManager navigation
+
+@attribute [Authorize]
+
+<PageTitle>Squad Dossier // ZeroDay Athletics</PageTitle>
+
+<div class="detail-team-page">
+    <!-- STEPPER -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item completed">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMMATES</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item completed">
+            <span class="step-index">02</span>
+            <span class="step-label">SQUAD CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item active">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED DOSSIER</span>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="tactical-card p-5 text-center">
+            <div class="spinner-border text-warning mb-3" role="status">
+                <span class="visually-hidden">Loading squad dossier...</span>
+            </div>
+            <h4 class="text-light">RETRIEVING SQUAD REGISTRATION</h4>
+            <p class="text-muted mb-0">Querying league database for team ID #@(EffectiveId?.ToString() ?? "N/A")...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div>
+                <h5 class="alert-heading mb-1">Dossier Retrieval Error</h5>
+                <p class="mb-2">@errorMessage</p>
+                <a href="/teams/selectusersforteam" class="btn-tactical-ghost btn-sm">
+                    &larr; Return to Player Selection
+                </a>
+            </div>
+        </div>
+    }
+    else if (team == null)
+    {
+        <div class="empty-roster-card text-center p-5 mb-4">
+            <h4 class="text-gold mb-3">No Team Data Found</h4>
+            <p class="text-muted mb-4">No squad registration could be resolved for the requested identifier.</p>
+            <a href="/teams/selectusersforteam" class="btn-tactical-primary">
+                Draft a New Squad
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- SUCCESS REGISTRATION BANNER -->
+        <div class="registration-success-banner mb-4">
+            <div class="banner-status">
+                <span class="banner-dot"></span>
+                OFFICIAL LEAGUE REGISTRATION CONFIRMED · ZERO DAY ATHLETIC FEDERATION
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h1 class="team-title-heading mb-1" id="TeamName">@team.Name</h1>
+                    <div class="team-meta-badges">
+                        <span class="badge-sport" id="TeamSport">@team.Sport</span>
+                        <span class="badge-tag" id="TeamIdBadge">REGISTRATION #@team.Id</span>
+                        <span class="badge-tag" id="TeamAgeRange">AGE: @team.MinAge – @team.MaxAge YRS</span>
+                        <span class="badge-tag">CAPACITY: @((team.InvitedPlayers?.Count ?? 0) + 1) / @team.MaxMembers PLAYERS</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/teams/selectusersforteam" class="btn-tactical-primary" id="DraftAnotherTeamButton">
+                        + DRAFT ANOTHER SQUAD
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- LEFT COLUMN: SQUAD SPECS & CAPTAIN INFO -->
+            <div class="col-lg-4">
+                <!-- CAPTAIN CARD -->
+                <div class="tactical-card p-4 mb-4">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">TEAM CAPTAIN</span>
+                        <span class="card-badge bg-gold-subtle">OFFICIAL FOUNDER</span>
+                    </div>
+
+                    <div class="captain-profile-box">
+                        <div class="captain-avatar">
+                            @GetInitials(team.CaptainName, team.CaptainSurname)
+                        </div>
+                        <div class="captain-meta">
+                            <h5 class="captain-name mb-0" id="CaptainName">@team.CaptainName @team.CaptainSurname</h5>
+                            <span class="captain-details text-muted" id="CaptainAge">@team.CaptainAge years old</span>
+                            <div class="captain-role-tag mt-1">CAPTAIN // SOLE CREATOR</div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(team.Description))
+                    {
+                        <div class="team-description-box mt-4 pt-3 border-top border-secondary-subtle">
+                            <span class="section-micro-label">SQUAD OVERVIEW</span>
+                            <p class="description-text mb-0" id="TeamDescription">@team.Description</p>
+                        </div>
+                    }
+                </div>
+
+                <!-- SPECIFICATIONS SUMMARY CARD -->
+                <div class="tactical-card p-4">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">LEAGUE SPECIFICATIONS</span>
+                    </div>
+
+                    <div class="specs-table">
+                        <div class="spec-row">
+                            <span class="spec-label">Sport Discipline</span>
+                            <span class="spec-val text-gold">@team.Sport</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Minimum Eligible Age</span>
+                            <span class="spec-val">@team.MinAge years</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Maximum Eligible Age</span>
+                            <span class="spec-val">@team.MaxAge years</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Max Roster Capacity</span>
+                            <span class="spec-val">@team.MaxMembers players</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Invited Teammates</span>
+                            <span class="spec-val text-emerald">@(team.InvitedPlayers?.Count ?? 0) players</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Total Roster Count</span>
+                            <span class="spec-val text-light">@((team.InvitedPlayers?.Count ?? 0) + 1) members</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: INVITED TEAMMATES & INVITATION STATUS -->
+            <div class="col-lg-8">
+                <div class="tactical-card p-4">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">INVITED ROSTER (@(team.InvitedPlayers?.Count ?? 0) PLAYERS)</span>
+                        <span class="card-badge">STATUS: INVITATIONS DISPATCHED</span>
+                    </div>
+
+                    <p class="text-muted small mb-4">
+                        Invitations have been recorded in the league ledger. Teammates must accept the invitation to gain active match eligibility.
+                    </p>
+
+                    @if (team.InvitedPlayers == null || team.InvitedPlayers.Count == 0)
+                    {
+                        <div class="alert alert-info custom-alert" role="alert">
+                            No external teammates were invited to this squad.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="tactical-table w-100" id="InvitedPlayersTable">
+                                <thead>
+                                    <tr>
+                                        <th>NAME</th>
+                                        <th>SURNAME</th>
+                                        <th>AGE</th>
+                                        <th>STATUS</th>
+                                        <th>INVITATION MESSAGE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var player in team.InvitedPlayers)
+                                    {
+                                        <tr id="Player_@player.UserId">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="table-avatar">@GetInitials(player.Name, player.Surname)</span>
+                                                    <span class="athlete-name">@player.Name</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="athlete-surname">@player.Surname</span>
+                                            </td>
+                                            <td>
+                                                <span class="age-pill">@player.Age YRS</span>
+                                            </td>
+                                            <td>
+                                                @if (player.InvitationAccepted)
+                                                {
+                                                    <span class="status-badge-accepted" id="Status_@player.UserId">
+                                                        <span class="status-dot green"></span> ACCEPTED
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="status-badge-pending" id="Status_@player.UserId">
+                                                        <span class="status-dot amber"></span> PENDING
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="invitation-quote" id="InvitationMessage_@player.UserId">
+                                                    @player.InvitationMessage
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                    <div class="detail-actions-footer mt-4 pt-3 border-top border-secondary-subtle d-flex justify-content-between align-items-center">
+                        <a href="/" class="btn-tactical-ghost">
+                            &larr; Return to Dashboard
+                        </a>
+                        <a href="/teams/selectusersforteam" class="btn-tactical-primary">
+                            Draft Another Squad &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int? id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "TeamID")]
+    public int? TeamID { get; set; }
+
+    [SupplyParameterFromQuery(Name = "TeamId")]
+    public int? TeamIdQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "id")]
+    public int? IdQuery { get; set; }
+
+    private int? EffectiveId => id ?? TeamID ?? TeamIdQuery ?? IdQuery;
+
+    private TeamDetailDTO? team;
+    private bool isLoading = true;
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTeamDetails();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadTeamDetails();
+    }
+
+    private async Task LoadTeamDetails()
+    {
+        isLoading = true;
+        errorMessage = "";
+
+        var targetId = EffectiveId;
+        if (!targetId.HasValue || targetId.Value <= 0)
+        {
+            errorMessage = "No valid team ID was specified.";
+            isLoading = false;
+            return;
+        }
+
+        try
+        {
+            team = await apiservice.GetTeamAsync(targetId.Value);
+            if (team == null)
+            {
+                errorMessage = $"Team #{targetId.Value} could not be found in the registry.";
+            }
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "API Error while retrieving team {TeamId}", targetId);
+            errorMessage = !string.IsNullOrWhiteSpace(ex.Response) ? ex.Response : $"API Error: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error retrieving team {TeamId}", targetId);
+            errorMessage = $"Error retrieving team: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetInitials(string? name, string? surname)
+    {
+        var n = !string.IsNullOrWhiteSpace(name) ? name[0].ToString().ToUpper() : "P";
+        var s = !string.IsNullOrWhiteSpace(surname) ? surname[0].ToString().ToUpper() : "T";
+        return $"{n}{s}";
+    }
+}
