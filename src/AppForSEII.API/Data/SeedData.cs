@@ -207,24 +207,30 @@ public class SeedData
         }
     }
 
-        public static void SeedReferees(ApplicationDbContext dbContext)
-    {
-        if (!dbContext.Referee.Any())
-        {
-            var football = dbContext.Sports.FirstOrDefault(s => s.Name == "Football");
-            if (football != null)
-            {
-                var referees = new List<Referee>
-                {
-                    new Referee(rating: 5, yearsRefereeing: 8, sportId: football.Id),
-                    new Referee(rating: 4, yearsRefereeing: 4, sportId: football.Id)
-                };
+      public static void SeedReferees(ApplicationDbContext dbContext)
+{
+    var football = dbContext.Sports.FirstOrDefault(s => s.Name == "Football");
+    var basketball = dbContext.Sports.FirstOrDefault(s => s.Name == "Basketball");
+    if (football == null || basketball == null) return;
 
-                dbContext.Referee.AddRange(referees);
-                dbContext.SaveChanges();
-            }
-        }
+    // referees created by the first version of the seed: they have no name, so they are replaced
+    var oldReferees = dbContext.Referee
+        .Where(r => r.Name == null && !dbContext.RefereeAssignedTo.Any(a => a.RefereeId == r.Id))
+        .ToList();
+    dbContext.Referee.RemoveRange(oldReferees);
+
+    // we look at all the users, not only at the referees, so no id is repeated
+    if (!dbContext.Users.Any(u => u.Id == "ref8"))
+    {
+        dbContext.Referee.AddRange(
+            new Referee("ref8", "Marta", "Ruiz", "marta@uclm.es", 5, 8, football.Id),
+            new Referee("ref9", "Jorge", "Mora", "jorge@uclm.es", 4, 4, football.Id),
+            new Referee("ref10", "Laura", "Gil", "laura@uclm.es", 3, 2, football.Id),
+            new Referee("ref11", "Pablo", "Sanz", "pablo@uclm.es", 4, 3, basketball.Id),
+            new Referee("ref12", "Irene", "Vega", "irene@uclm.es", 5, 6, basketball.Id));
     }
+    dbContext.SaveChanges();
+}
 
     public static void SeedGamesAndInvitations(ApplicationDbContext dbContext)
     {
