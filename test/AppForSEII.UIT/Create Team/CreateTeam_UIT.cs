@@ -31,7 +31,6 @@ namespace AppForSEII.UIT.Create_Team
             string teamName = "Wolf" + DateTime.Now.Ticks.ToString()[^4..];
 
             // Act
-            _selectUsersPO.SearchUsers("Tennis", null);
             _selectUsersPO.AddUserToSquad("5");
             _selectUsersPO.ProceedToCreateTeam();
 
@@ -71,6 +70,54 @@ namespace AppForSEII.UIT.Create_Team
             _selectUsersPO.ProceedToCreateTeam();
 
             _createTeamPO.FillTeamForm("Red", 5, 18, 45, "Tennis", "Short name test");
+            _createTeamPO.FillInvitationMessage("5", "Join us!");
+            _createTeamPO.SubmitTeam();
+
+            // Assert
+            string error = _createTeamPO.GetErrorMessage();
+            Assert.False(string.IsNullOrWhiteSpace(error));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_4_AF4_TooFewPlayers_ShowsError()
+        {
+            // Arrange
+            Precondition_LoginAndNavigate();
+
+            // Act
+            _selectUsersPO.AddUserToSquad("5");
+            _selectUsersPO.ProceedToCreateTeam();
+
+            _createTeamPO.FillTeamForm("Hoops", 10, 15, 30, "Basketball", "Basketball squad");
+            _createTeamPO.FillInvitationMessage("5", "Join us!");
+            _createTeamPO.SubmitTeam();
+
+            // Assert
+            string error = _createTeamPO.GetErrorMessage();
+            Assert.False(string.IsNullOrWhiteSpace(error));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_5_AF5_DuplicateTeamName_ShowsError()
+        {
+            // Arrange
+            Precondition_LoginAndNavigate();
+            string teamName = "Tigr" + DateTime.Now.Ticks.ToString()[^4..];
+
+            _selectUsersPO.AddUserToSquad("5");
+            _selectUsersPO.ProceedToCreateTeam();
+            _createTeamPO.FillTeamForm(teamName, 5, 18, 45, "Tennis", "First team");
+            _createTeamPO.FillInvitationMessage("5", "Join us!");
+            _createTeamPO.SubmitTeam();
+            Assert.True(_detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
+
+            // Act: try creating another team with the same name
+            _driver.Navigate().GoToUrl(_URI + "teams/selectusersforteam");
+            _selectUsersPO.AddUserToSquad("5");
+            _selectUsersPO.ProceedToCreateTeam();
+            _createTeamPO.FillTeamForm(teamName, 5, 18, 45, "Tennis", "Duplicate team");
             _createTeamPO.FillInvitationMessage("5", "Join us!");
             _createTeamPO.SubmitTeam();
 

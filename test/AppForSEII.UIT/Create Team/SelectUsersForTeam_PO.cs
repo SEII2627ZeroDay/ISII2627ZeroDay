@@ -27,10 +27,10 @@ namespace AppForSEII.UIT.Create_Team
                 try
                 {
                     WaitForBeingVisible(_sportFilter);
+                    WaitForBeingVisible(By.CssSelector("[id^='userToInvite_']"));
 
                     if (!string.IsNullOrEmpty(sport))
                     {
-                        WaitForBeingVisible(By.Id($"sportNameSelected_{sport}"));
                         var selectSport = new SelectElement(_driver.FindElement(_sportFilter));
                         selectSport.SelectByText(sport);
                     }
@@ -53,8 +53,19 @@ namespace AppForSEII.UIT.Create_Team
 
         public bool CheckListOfUsers(string expectedText)
         {
-            WaitForBeingVisible(_usersContainer);
-            return _driver.FindElement(_usersContainer).Text.Contains(expectedText, StringComparison.OrdinalIgnoreCase);
+            for (int i = 0; i < 3; i++)
+            {
+                try
+                {
+                    WaitForBeingVisible(_usersContainer);
+                    return _driver.FindElement(_usersContainer).Text.Contains(expectedText, StringComparison.OrdinalIgnoreCase);
+                }
+                catch (Exception ex) when (ex is StaleElementReferenceException || ex is NoSuchElementException)
+                {
+                    Thread.Sleep(400);
+                }
+            }
+            return false;
         }
 
         public bool IsNoUsersWarningVisible()
