@@ -39,7 +39,7 @@ namespace AppForSEII.UIT.Create_Team
             _createTeamPO.SubmitTeam();
 
             // Assert
-            Assert.True(_detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
+            Assert.Equal(true, _detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
         }
 
         [Theory]
@@ -55,7 +55,7 @@ namespace AppForSEII.UIT.Create_Team
             _selectUsersPO.SearchUsers(sport, skill);
 
             // Assert
-            Assert.True(_selectUsersPO.CheckListOfUsers(expectedPlayer));
+            Assert.Equal(true, _selectUsersPO.CheckListOfUsers(expectedPlayer));
         }
 
         [Fact]
@@ -75,7 +75,7 @@ namespace AppForSEII.UIT.Create_Team
 
             // Assert
             string error = _createTeamPO.GetErrorMessage();
-            Assert.False(string.IsNullOrWhiteSpace(error));
+            Assert.Equal(false, string.IsNullOrWhiteSpace(error));
         }
 
         [Fact]
@@ -95,7 +95,7 @@ namespace AppForSEII.UIT.Create_Team
 
             // Assert
             string error = _createTeamPO.GetErrorMessage();
-            Assert.False(string.IsNullOrWhiteSpace(error));
+            Assert.Equal(false, string.IsNullOrWhiteSpace(error));
         }
 
         [Fact]
@@ -111,7 +111,7 @@ namespace AppForSEII.UIT.Create_Team
             _createTeamPO.FillTeamForm(teamName, 5, 18, 45, "Tennis", "First team");
             _createTeamPO.FillInvitationMessage("5", "Join us!");
             _createTeamPO.SubmitTeam();
-            Assert.True(_detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
+            Assert.Equal(true, _detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
 
             // Act: try creating another team with the same name
             _driver.Navigate().GoToUrl(_URI + "teams/selectusersforteam");
@@ -123,7 +123,7 @@ namespace AppForSEII.UIT.Create_Team
 
             // Assert
             string error = _createTeamPO.GetErrorMessage();
-            Assert.False(string.IsNullOrWhiteSpace(error));
+            Assert.Equal(false, string.IsNullOrWhiteSpace(error));
         }
     }
 }
