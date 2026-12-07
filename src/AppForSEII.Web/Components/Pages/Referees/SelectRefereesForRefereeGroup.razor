@@ -1,4 +1,5 @@
 @page "/referees/selectrefereesforrefereegroup"
+@implements IAsyncDisposable
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
 
@@ -6,57 +7,75 @@
 @inject IAppForSEIIAPIClient apiservice
 @inject RefereeGroupStateContainer refereeGroupState
 @inject NavigationManager navigation
+@inject IJSRuntime JS
 
 @attribute [Authorize]
 
-<PageTitle>Select Referees for Referee Group</PageTitle>
+<PageTitle>Select Referees // APPFORSEII</PageTitle>
 
-<h3>Select Referees for the Referee Group</h3>
+<div class="container-fluid py-4 px-md-5" @ref="pageRoot" style="max-width: 1400px;">
+    <!-- PHOTOGRAPHIC PARALLAX PAGE HEADER -->
+    <div class="page-hero mb-4">
+        <div class="page-hero-bg" style="background-image: url('/images/referee-ops.jpg');" aria-hidden="true"></div>
+        <div class="page-hero-scrim" aria-hidden="true"></div>
+        <div class="page-hero-content">
+            <span class="font-mono text-uppercase" style="color: var(--accent-volt); font-size: 0.75rem; letter-spacing: 0.14em;">USE CASE 03 // COMPETITION INTEGRITY</span>
+            <h1 class="page-hero-title display-4 mt-1 mb-2">ASSIGN REFEREE GROUP</h1>
+            <p class="mb-0" style="color: var(--text-secondary); max-width: 600px;">
+                Filter certified officials by sport discipline and minimum years of experience, assemble your crew, and assign them to an upcoming fixture.
+            </p>
+        </div>
+    </div>
 
-<div class="container-fluid">
     @if (!string.IsNullOrEmpty(messageError))
     {
-        <div class="row alert alert-danger" role="alert" id="MessageError">
+        <div class="alert alert-danger mb-4" role="alert" id="MessageError">
             @messageError
         </div>
     }
 
-    <div class="row mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <b>Referees Selected:</b> <span id="SelectedCount">@SelectedCount</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 mb-4"
+         style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div class="font-mono" style="font-size: 0.9rem;">
+            <span style="color: var(--text-muted);">REFEREES SELECTED:</span>
+            <strong id="SelectedCount" style="color: var(--accent-volt); font-size: 1.1rem;">@SelectedCount</strong>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn-outline-athletic" id="showSelectedReferees" @onclick="@ToggleSelectedReferees">
+                Selected Referees (@SelectedCount)
+            </button>
+            <button class="btn-volt" id="ConfirmReferees" @onclick="@ConfirmReferees" disabled="@confirmButtonDisabled">
+                Next →
+            </button>
+        </div>
+    </div>
+
+    <div class="p-4 mb-4" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <h5 class="font-display mb-3" style="font-size: 1.35rem; letter-spacing: 0.04em;">FILTER REFEREES</h5>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="inputSportId" class="form-label font-mono" style="font-size: 0.75rem; color: var(--text-secondary);">SPORT ID</label>
+                <input type="number" min="1" class="form-control athletic-input" aria-label="Sport id" @bind="sportId" id="inputSportId" />
             </div>
-            <div>
-                <button class="btn btn-outline-primary" id="showSelectedReferees" @onclick="@ToggleSelectedReferees">
-                    Selected Referees (@SelectedCount)
+            <div class="col-md-4">
+                <label for="inputMinYears" class="form-label font-mono" style="font-size: 0.75rem; color: var(--text-secondary);">YEARS REFEREEING (MINIMUM)</label>
+                <input type="number" min="1" class="form-control athletic-input" aria-label="Minimum years refereeing" @bind="minYearsRefereeing" id="inputMinYears" />
+            </div>
+            <div class="col-md-4">
+                <button class="btn-volt w-100" id="searchReferees" @onclick="@SearchReferees">
+                    Search available referees
                 </button>
             </div>
-            <button class="btn btn-primary" id="ConfirmReferees" @onclick="@ConfirmReferees" disabled="@confirmButtonDisabled">
-                Next
-            </button>
         </div>
     </div>
 
-    <div class="row mb-3">
-        <h5>Filter Referees</h5>
-        <div class="input-group">
-            <span class="input-group-text">Sport id</span>
-            <input type="number" min="1" class="form-control" aria-label="Sport id" @bind="sportId" id="inputSportId" />
-
-            <span class="input-group-text">Years refereeing (minimum)</span>
-            <input type="number" min="1" class="form-control" aria-label="Minimum years refereeing" @bind="minYearsRefereeing" id="inputMinYears" />
-
-            <button class="btn btn-outline-primary" id="searchReferees" @onclick="@SearchReferees">
-                Search available referees
-            </button>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="@(showSelectedReferees ? "col-md-9" : "col-md-12")">
+    <div class="row g-4">
+        <div class="@(showSelectedReferees ? "col-md-8" : "col-md-12")">
             @if (referees == null)
             {
-                <p><em>Enter the sport of the game and search the available referees.</em></p>
+                <div class="p-4 font-mono" style="background: var(--bg-surface); border: 1px dashed var(--border-subtle); color: var(--text-secondary);">
+                    Enter the sport of the game and search the available referees.
+                </div>
             }
             else if (referees.Count == 0)
             {
@@ -66,37 +85,37 @@
             }
             else
             {
-                <div class="mh-100 table-responsive">
-                    <table class="table table-condensed table-hover" id="TableOfReferees">
+                <div class="table-responsive" @ref="tableContainer" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+                    <table class="table table-dark table-hover mb-0" id="TableOfReferees">
                         <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Surname</th>
-                                <th>Years refereeing</th>
-                                <th>Rating</th>
-                                <th>Select</th>
+                            <tr class="font-mono" style="font-size: 0.78rem; color: var(--text-muted);">
+                                <th>NAME</th>
+                                <th>SURNAME</th>
+                                <th>YEARS REFEREEING</th>
+                                <th>RATING</th>
+                                <th class="text-end">SELECT</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var referee in referees)
                             {
                                 var isSelected = IsRefereeSelected(referee.Id);
-                                <tr id="RefereeData_@referee.Id">
-                                    <td>@referee.Name</td>
+                                <tr id="RefereeData_@referee.Id" data-flip-id="ref-@referee.Id" class="flip-item">
+                                    <td class="fw-semibold">@referee.Name</td>
                                     <td>@referee.Surname</td>
-                                    <td>@referee.YearsRefereeing</td>
-                                    <td>@referee.Rating</td>
-                                    <td>
+                                    <td class="font-mono">@referee.YearsRefereeing yrs</td>
+                                    <td class="font-mono" style="color: var(--accent-volt);">@referee.Rating</td>
+                                    <td class="text-end">
                                         @if (isSelected)
                                         {
                                             <button class="btn btn-success btn-sm" id="refereeToSelect_@referee.Id" disabled>
-                                                Selected
+                                                ✓ Selected
                                             </button>
                                         }
                                         else
                                         {
-                                            <button class="btn btn-outline-secondary btn-sm" id="refereeToSelect_@referee.Id" @onclick="@(() => AddReferee(referee))">
-                                                Add
+                                            <button class="btn btn-outline-light btn-sm" id="refereeToSelect_@referee.Id" @onclick="@(() => AddReferee(referee))">
+                                                + Add
                                             </button>
                                         }
                                     </td>
@@ -110,23 +129,24 @@
 
         @if (showSelectedReferees)
         {
-            <div class="col-md-3" id="SelectedRefereesCart">
-                <div class="d-grid gap-2">
-                    <h4>Selected Referees</h4>
+            <div class="col-md-4" id="SelectedRefereesCart">
+                <div class="p-4 d-grid gap-2" style="background: var(--bg-surface); border: 1px solid var(--accent-volt); border-radius: var(--radius-sm);">
+                    <h4 class="font-display mb-2" style="color: var(--accent-volt);">ASSIGNED CREW (@SelectedCount)</h4>
                     @if (SelectedCount == 0)
                     {
-                        <p class="text-muted"><em>No referees selected yet.</em></p>
+                        <p class="font-mono mb-0" style="color: var(--text-muted); font-size: 0.85rem;">No referees selected yet.</p>
                     }
                     else
                     {
                         @foreach (RefereeForRefereeGroupDTO item in refereeGroupState.SelectedReferees)
                         {
                             <button type="button"
-                                    class="btn btn-outline-secondary"
+                                    class="btn btn-outline-light text-start d-flex justify-content-between align-items-center"
                                     id="RefereeSelected_@item.Id"
                                     title="Click to remove"
                                     @onclick="@(() => RemoveReferee(item))">
-                                @item.Name @item.Surname (@item.YearsRefereeing yrs, rating @item.Rating) &times;
+                                <span>@item.Name @item.Surname (@item.YearsRefereeing yrs, @item.Rating★)</span>
+                                <span style="color: var(--accent-crimson);">&times;</span>
                             </button>
                         }
                         <button type="button" class="btn btn-outline-danger btn-sm mt-2" id="ClearCart" @onclick="@ClearCart">
@@ -140,6 +160,11 @@
 </div>
 
 @code {
+    private ElementReference pageRoot;
+    private ElementReference tableContainer;
+    private IJSObjectReference? pageMotionMod;
+    private bool pendingFlip = false;
+
     private ICollection<RefereeForRefereeGroupDTO>? referees;
     private int sportId;
     private int? minYearsRefereeing;
@@ -151,8 +176,25 @@
 
     protected override void OnInitialized()
     {
-        // if the user comes back from the next step, the sport already chosen is shown again
         sportId = refereeGroupState.SportId;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                pageMotionMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/app-pages.js");
+                await pageMotionMod.InvokeVoidAsync("initPageMotion", pageRoot);
+            }
+            catch { }
+        }
+        if (pendingFlip && pageMotionMod != null)
+        {
+            pendingFlip = false;
+            try { await pageMotionMod.InvokeVoidAsync("playFlip"); } catch { }
+        }
     }
 
     private bool IsRefereeSelected(string refereeId) =>
@@ -202,9 +244,13 @@
 
         try
         {
+            if (pageMotionMod != null)
+            {
+                await pageMotionMod.InvokeVoidAsync("captureFlip", tableContainer, ".flip-item");
+            }
             referees = await apiservice.GetRefereesForRefereeGroupAsync(sportId, minYearsRefereeing);
+            pendingFlip = true;
 
-            // if the user changes the sport, the referees selected for the previous one are discarded
             if (refereeGroupState.SportId != sportId)
             {
                 refereeGroupState.ClearRefereeGroupCart();
@@ -214,8 +260,6 @@
         }
         catch (ApiException<string> ex)
         {
-            // the API returns BadRequest with the description of the error
-            // (for instance, there are no referees available for the sport)
             referees = new List<RefereeForRefereeGroupDTO>();
             messageError = ex.Result;
             logger.LogError(ex, "Error returned by the GetRefereesForRefereeGroupAsync service");
@@ -236,8 +280,19 @@
 
     private void ConfirmReferees()
     {
-        // next step of the basic flow: the name, roles and role descriptions of the group
-        // (page to be developed in the next task)
         navigation.NavigateTo("/referees/createrefereegroup");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (pageMotionMod != null)
+        {
+            try
+            {
+                await pageMotionMod.InvokeVoidAsync("destroyPageMotion");
+                await pageMotionMod.DisposeAsync();
+            }
+            catch { }
+        }
     }
 }

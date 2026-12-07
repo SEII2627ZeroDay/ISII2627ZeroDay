@@ -1,4 +1,5 @@
 @page "/teams/selectusersforteam"
+@implements IAsyncDisposable
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
 
@@ -6,147 +7,245 @@
 @inject IAppForSEIIAPIClient apiservice
 @inject TeamStateContainer teamState
 @inject NavigationManager navigation
+@inject IJSRuntime JS
 
 @attribute [Authorize]
 
-<PageTitle>Select Teammates for Team</PageTitle>
+<PageTitle>Select Teammates // APPFORSEII</PageTitle>
 
-<h3>Select Teammates for Creating a Team</h3>
-
-<div class="container-fluid">
-    @if (!string.IsNullOrEmpty(messageError))
-    {
-        <div class="row alert alert-danger" role="alert" id="MessageError">
-            @messageError
-        </div>
-    }
-
-    <div class="row mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <b>Players Selected:</b> <span id="SelectedCount">@SelectedCount</span>
-            </div>
-            <div>
-                <button class="btn btn-outline-primary" id="showSelectedPlayers" @onclick="@ToggleSelectedPlayers">
-                    Selected Teammates (@SelectedCount)
-                </button>
-            </div>
-            <button class="btn btn-primary" id="ConfirmTeammates" @onclick="@ConfirmTeammates" disabled="@confirmButtonDisabled">
-                Confirm
-            </button>
+<div class="select-users-page" @ref="pageRoot">
+    <!-- PHOTOGRAPHIC PARALLAX PAGE HEADER -->
+    <div class="page-hero mb-4">
+        <div class="page-hero-bg" style="background-image: url('/images/squad-action.jpg');" aria-hidden="true"></div>
+        <div class="page-hero-scrim" aria-hidden="true"></div>
+        <div class="page-hero-content">
+            <span class="kicker-tag">USE CASE 01 // SCOUTING PROTOCOL</span>
+            <h1 class="page-title page-hero-title">SCOUT &amp; SELECT TEAMMATES</h1>
+            <p class="page-subtitle">Scout registered campus athletes by discipline and skill rating, curate your selection cart, and proceed to squad registration.</p>
         </div>
     </div>
 
-    <div class="row mb-3">
-        <h5>Filter Players</h5>
-        <div class="input-group">
-            <span class="input-group-text">Sport</span>
-            <select class="form-select" aria-label="Filter by sport" @bind="sportSelected" id="selectSport">
-                <option value="All">All</option>
+    <!-- STEPPER -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item active">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMMATES</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">02</span>
+            <span class="step-label">SQUAD CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED DOSSIER</span>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div>@messageError</div>
+        </div>
+    }
+
+    <!-- SELECTION STATUS & CONFIRMATION ACTION BAR -->
+    <div class="selection-action-bar mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="selection-indicator">
+                <span class="status-indicator"></span>
+                <span class="indicator-label">PLAYERS SELECTED:</span>
+                <span class="indicator-count" id="SelectedCount">@SelectedCount</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn-tactical-ghost" id="showSelectedPlayers" @onclick="@ToggleSelectedPlayers">
+                    Selected Teammates (@SelectedCount)
+                </button>
+                <button type="button" class="btn-tactical-primary" id="ConfirmTeammates" @onclick="@ConfirmTeammates" disabled="@confirmButtonDisabled">
+                    Confirm Selection &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH & FILTER TACTICAL PANEL -->
+    <div class="tactical-card p-3 mb-4">
+        <div class="filter-panel-header mb-2">
+            <span class="filter-title">FILTER REGISTERED ATHLETES</span>
+        </div>
+        <div class="input-group custom-filter-group">
+            <span class="input-group-text filter-addon">Sport</span>
+            <select class="form-select filter-select" aria-label="Filter by sport" @bind="sportSelected" id="selectSport">
+                <option value="All">All Disciplines</option>
                 @foreach (string sportName in sportNames)
                 {
                     <option value="@sportName" id="sportNameSelected_@sportName">@sportName</option>
                 }
             </select>
 
-            <span class="input-group-text">Skill (1-5)</span>
-            <select class="form-select" aria-label="Filter by skill" @bind="skillSelected" id="selectSkill">
-                <option value="">All</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
+            <span class="input-group-text filter-addon">Skill (1-5)</span>
+            <select class="form-select filter-select" aria-label="Filter by skill" @bind="skillSelected" id="selectSkill">
+                <option value="">All Ratings</option>
+                <option value="1">1 (Novice)</option>
+                <option value="2">2 (Intermediate)</option>
+                <option value="3">3 (Competent)</option>
+                <option value="4">4 (Advanced)</option>
+                <option value="5">5 (Elite)</option>
             </select>
 
-            <button class="btn btn-outline-primary" id="searchUsers" @onclick="@SearchUsers">
+            <button class="btn btn-search-tactical" id="searchUsers" @onclick="@SearchUsers">
                 Search available players
             </button>
         </div>
     </div>
 
-    <div class="row">
-        <div class="@(showSelectedPlayers ? "col-md-9" : "col-md-12")">
+    <!-- MAIN ROSTER TABLE & SELECTION CART LAYOUT -->
+    <div class="row g-4">
+        <div class="@(showSelectedPlayers ? "col-lg-8" : "col-12")">
             @if (users == null)
             {
-                <p><em>Loading available players...</em></p>
+                <div class="tactical-card p-5 text-center">
+                    <div class="spinner-border text-warning mb-3" role="status">
+                        <span class="visually-hidden">Loading athletes...</span>
+                    </div>
+                    <p class="text-muted mb-0">Querying registered athletes from league database...</p>
+                </div>
             }
             else if (users.Count == 0)
             {
-                <div class="alert alert-warning" role="alert" id="NoUsersWarning">
-                    There are no available players matching your criteria.
+                <div class="alert alert-warning custom-warning-alert mb-4" role="alert" id="NoUsersWarning">
+                    <span class="warning-icon">⚠</span>
+                    <div>
+                        <strong>No Available Players Found:</strong> There are no available players matching your search criteria. Try selecting "All Disciplines" or clearing the skill rating.
+                    </div>
                 </div>
             }
             else
             {
-                <div class="mh-100 table-responsive">
-                    <table class="table table-condensed table-hover" id="TableOfUsers">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Surname</th>
-                                <th>Age</th>
-                                <th>Sport</th>
-                                <th>Skill</th>
-                                <th>Select</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var user in users)
-                            {
-                                var isSelected = IsPlayerSelected(user.Id);
-                                <tr id="UserData_@user.Id">
-                                    <td>@user.Name</td>
-                                    <td>@user.Surname</td>
-                                    <td>@user.Age</td>
-                                    <td>@user.Sport</td>
-                                    <td>@user.Skill</td>
-                                    <td>
-                                        @if (isSelected)
+                <div class="scout-grid" id="TableOfUsers" @ref="tableContainer">
+                    @foreach (var user in users)
+                    {
+                        var isSelected = IsPlayerSelected(user.Id);
+                        var photoUrl = GetAthletePhoto(user.Name, user.Sport);
+                        <article id="UserData_@user.Id"
+                                 data-flip-id="user-@user.Id"
+                                 class="scout-card flip-item @(isSelected ? "row-selected" : "")">
+                            <div class="scout-card-media" style="background-image: url('@photoUrl');">
+                                <div class="scout-card-scrim"></div>
+                                <div class="scout-card-top">
+                                    <span class="sport-badge">@(string.IsNullOrWhiteSpace(user.Sport) ? "GENERAL" : user.Sport.ToUpper())</span>
+                                    <span class="age-pill">@user.Age YRS</span>
+                                </div>
+                                <div class="scout-card-initials">@GetInitials(user.Name, user.Surname)</div>
+                            </div>
+                            <div class="scout-card-body">
+                                <div class="scout-name">@user.Name @user.Surname</div>
+                                <div class="skill-meter-wrap my-2" title="Skill: @user.Skill / 5">
+                                    <div class="skill-pips">
+                                        @for (int i = 1; i <= 5; i++)
                                         {
-                                            <button class="btn btn-success btn-sm" id="userToInvite_@user.Id" disabled>
-                                                Selected
-                                            </button>
+                                            <span class="skill-pip @(i <= user.Skill ? "filled" : "")"></span>
                                         }
-                                        else
-                                        {
-                                            <button class="btn btn-outline-secondary btn-sm" id="userToInvite_@user.Id" @onclick="@(() => AddPlayer(user))">
-                                                Add
-                                            </button>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                                    </div>
+                                    <span class="skill-number">@user.Skill/5</span>
+                                </div>
+                                @if (isSelected)
+                                {
+                                    <button class="btn-selected-sm w-100" id="userToInvite_@user.Id" disabled>
+                                        ✓ Selected in Squad
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn-add-sm w-100" id="userToInvite_@user.Id" @onclick="@(() => AddPlayer(user))">
+                                        + Add to Squad
+                                    </button>
+                                }
+                            </div>
+                        </article>
+                    }
                 </div>
             }
         </div>
 
         @if (showSelectedPlayers)
         {
-            <div class="col-md-3" id="SelectedPlayersCart">
-                <div class="d-grid gap-2">
-                    <h4>Selected Teammates</h4>
+            <div class="col-lg-4" id="SelectedPlayersCart">
+                <div class="tactical-card p-4 sticky-cart">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">SELECTED TEAMMATES</span>
+                        <span class="card-badge">CART: @SelectedCount</span>
+                    </div>
+
+                    <!-- 3D MINI PITCH FORMATION -->
+                    <div class="mini-pitch-stage mb-3" aria-hidden="true">
+                        <div class="mini-pitch-3d">
+                            <div class="pitch-slot slot-captain" title="Captain (You)">
+                                <span>C</span>
+                            </div>
+                            <div class="pitch-slots-grid">
+                                @for (int slot = 0; slot < Math.Max(4, SelectedCount); slot++)
+                                {
+                                    var filledPlayer = team.InvitedPlayers?.ElementAtOrDefault(slot);
+                                    <div class="pitch-slot @(filledPlayer != null ? "filled" : "")">
+                                        <span>@(filledPlayer != null ? GetInitials(filledPlayer.Name, filledPlayer.Surname) : "+")</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
                     @if (SelectedCount == 0)
                     {
-                        <p class="text-muted"><em>No players selected yet.</em></p>
+                        <div class="empty-cart-state text-center py-4">
+                            <span class="empty-cart-icon">◻</span>
+                            <p class="text-muted small mb-0">No players selected yet.<br />Click "+ Add to Squad" on athletes from the roster table.</p>
+                        </div>
                     }
                     else
                     {
-                        @foreach (TeamInvitationDTO item in team.InvitedPlayers)
-                        {
-                            <button type="button"
-                                    class="btn btn-outline-secondary"
-                                    id="PlayerSelected_@item.UserId"
-                                    title="Click to remove"
-                                    @onclick="@(() => RemovePlayer(item))">
-                                @item.Name @item.Surname (@item.Age yrs) &times;
+                        <p class="text-muted small mb-3">Click on any teammate tag below to remove them from your draft cart.</p>
+
+                        <div class="selected-tags-stack mb-3">
+                            @foreach (TeamInvitationDTO item in team.InvitedPlayers)
+                            {
+                                <button type="button"
+                                        class="cart-player-tag"
+                                        id="PlayerSelected_@item.UserId"
+                                        title="Click to remove from squad"
+                                        @onclick="@(() => RemovePlayer(item))">
+                                    <span class="tag-name">@item.Name @item.Surname</span>
+                                    <span class="tag-age">@item.Age yrs</span>
+                                    <span class="tag-remove">&times;</span>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="cart-summary-box p-3 mb-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Teammates Drafted:</span>
+                                <span class="text-light fw-bold">@SelectedCount</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Captain (You):</span>
+                                <span class="text-gold fw-bold">1</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted pt-2 border-top border-secondary-subtle">
+                                <span>Total Squad:</span>
+                                <span class="text-light fw-bold">@(SelectedCount + 1) members</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            <button type="button" class="btn-tactical-primary w-100" @onclick="@ConfirmTeammates" disabled="@confirmButtonDisabled">
+                                Proceed with @SelectedCount Teammates &rarr;
                             </button>
-                        }
-                        <button type="button" class="btn btn-outline-danger btn-sm mt-2" id="ClearCart" @onclick="@ClearCart">
-                            Clear selection
-                        </button>
+                            <button type="button" class="btn-clear-cart" id="ClearCart" @onclick="@ClearCart">
+                                Clear Entire Selection
+                            </button>
+                        </div>
                     }
                 </div>
             </div>
@@ -200,13 +299,24 @@
         try
         {
             var initialUsers = await apiservice.GetUsersForTeamAsync(null, null);
-            users = initialUsers ?? new List<ApplicationUserForTeamDTO>();
+            users = (initialUsers ?? new List<ApplicationUserForTeamDTO>())
+                .Where(u => !string.IsNullOrWhiteSpace(u.Name))
+                .ToList();
             sportNames = users
                 .Select(u => u.Sport)
                 .Where(s => !string.IsNullOrWhiteSpace(s))
                 .Distinct()
                 .OrderBy(s => s)
                 .ToList();
+            if (sportNames.Count == 0)
+            {
+                sportNames = new List<string> { "Basketball", "Football", "Padel", "Tennis" };
+            }
+
+            if (SelectedCount > 0)
+            {
+                showSelectedPlayers = true;
+            }
         }
         catch (ApiException ex)
         {
@@ -236,7 +346,15 @@
 
         try
         {
-            users = await apiservice.GetUsersForTeamAsync(sportFilter, skillFilter);
+            if (pageMotionMod != null)
+            {
+                await pageMotionMod.InvokeVoidAsync("captureFlip", tableContainer, ".flip-item");
+            }
+            var filtered = await apiservice.GetUsersForTeamAsync(sportFilter, skillFilter);
+            users = (filtered ?? new List<ApplicationUserForTeamDTO>())
+                .Where(u => !string.IsNullOrWhiteSpace(u.Name))
+                .ToList();
+            pendingFlip = true;
         }
         catch (ApiException ex)
         {
@@ -255,5 +373,71 @@
     private void ConfirmTeammates()
     {
         navigation.NavigateTo("/teams/createteam");
+    }
+
+    private ElementReference pageRoot;
+    private ElementReference tableContainer;
+    private IJSObjectReference? pageMotionMod;
+    private bool pendingFlip = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                pageMotionMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/app-pages.js");
+                await pageMotionMod.InvokeVoidAsync("initPageMotion", pageRoot);
+            }
+            catch { }
+        }
+        if (pendingFlip && pageMotionMod != null)
+        {
+            pendingFlip = false;
+            try { await pageMotionMod.InvokeVoidAsync("playFlip"); } catch { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (pageMotionMod != null)
+        {
+            try
+            {
+                await pageMotionMod.InvokeVoidAsync("destroyPageMotion");
+                await pageMotionMod.DisposeAsync();
+            }
+            catch { }
+        }
+    }
+
+    private string GetInitials(string? name, string? surname)
+    {
+        var n = !string.IsNullOrWhiteSpace(name) ? name[0].ToString().ToUpper() : "P";
+        var s = !string.IsNullOrWhiteSpace(surname) ? surname[0].ToString().ToUpper() : "T";
+        return $"{n}{s}";
+    }
+
+    private static string GetAthletePhoto(string? name, string? sport)
+    {
+        var n = (name ?? "").Trim().ToLowerInvariant();
+        var s = (sport ?? "").Trim().ToLowerInvariant();
+        if (n is "ana" or "sofía" or "sofia")
+        {
+            return "/images/athlete-female-tennis.jpg";
+        }
+        bool isFemale = n is "elena" or "laura" or "lucía" or "lucia" or "maría" or "maria" or "paula" or "sara";
+        if (isFemale)
+        {
+            return s is "tennis" or "padel" ? "/images/athlete-female-tennis.jpg" : "/images/athlete-female-basketball.jpg";
+        }
+        return s switch
+        {
+            "football" => "/images/sport-football.jpg",
+            "basketball" => "/images/sport-basketball.jpg",
+            "tennis" => "/images/sport-tennis.jpg",
+            "padel" => "/images/sport-padel.jpg",
+            _ => "/images/athlete-solo-male.jpg"
+        };
     }
 }

@@ -15,7 +15,16 @@ namespace AppForSEII.UIT.Create_Team
 
         public bool CheckTeamDetail(string expectedTeamName, string expectedSport)
         {
-            WaitForBeingVisible(_teamTitle);
+            try
+            {
+                WaitForBeingVisible(_teamTitle);
+            }
+            catch (WebDriverTimeoutException ex)
+            {
+                string err = "";
+                try { err = _driver.FindElement(By.Id("MessageError")).Text; } catch { }
+                throw new WebDriverTimeoutException($"Timed out waiting for DetailTeam. Current URL: {_driver.Url}. MessageError: '{err}'", ex);
+            }
             string actualTitle = _driver.FindElement(_teamTitle).Text;
             string actualSport = _driver.FindElement(_sportBadge).Text;
             return actualTitle.Contains(expectedTeamName, StringComparison.OrdinalIgnoreCase)

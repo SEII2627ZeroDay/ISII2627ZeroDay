@@ -105,6 +105,27 @@ public class SeedData
             }
         }
 
+        if (userManager.FindByNameAsync("peter.parker@uclm.es").Result == null)
+        {
+            ApplicationUser user = new ApplicationUser(
+                "99",
+                "Peter",
+                "Parker",
+                "peter.parker@uclm.es",
+                new DateOnly(1998, 8, 15),
+                28,
+                Gender.Male)
+            {
+                EmailConfirmed = true
+            };
+
+            var result = userManager.CreateAsync(user, "Password123!").Result;
+            if (result.Succeeded)
+            {
+                userManager.AddToRoleAsync(user, roles[2]).Wait();
+            }
+        }
+
         if (userManager.FindByNameAsync("lucas@uclm.es").Result == null)
         {
             ApplicationUser user = new ApplicationUser(
@@ -188,6 +209,39 @@ public class SeedData
                 userManager.AddToRoleAsync(user, roles[1]).Wait();
             }
         }
+
+        var additionalUsers = new List<(string Id, string Name, string Surname, string Email, DateOnly BirthDate, int Age, Gender Gender)>
+        {
+            ("10", "Mateo", "Ruiz Cano", "mateo@uclm.es", new DateOnly(2001, 2, 14), 25, Gender.Male),
+            ("11", "David", "Sánchez Gil", "david@uclm.es", new DateOnly(1999, 6, 22), 27, Gender.Male),
+            ("12", "Laura", "Morales Vega", "laura@uclm.es", new DateOnly(2003, 8, 19), 23, Gender.Female),
+            ("13", "Javier", "Ortega Marín", "javier@uclm.es", new DateOnly(2000, 11, 5), 26, Gender.Male),
+            ("14", "Sara", "Castillo Rey", "sara@uclm.es", new DateOnly(2002, 4, 17), 24, Gender.Female),
+            ("15", "Hugo", "Navas Romero", "hugo@uclm.es", new DateOnly(1998, 1, 30), 28, Gender.Male),
+            ("16", "Diego", "Herrera Lozano", "diego@uclm.es", new DateOnly(2001, 7, 8), 25, Gender.Male),
+            ("17", "Carmen", "Pardo Serrano", "carmen@uclm.es", new DateOnly(2003, 3, 25), 23, Gender.Female),
+            ("18", "Pablo", "Molina Cruz", "pablo@uclm.es", new DateOnly(1997, 10, 12), 29, Gender.Male),
+            ("19", "Lucía", "Vidal Ramos", "lucia@uclm.es", new DateOnly(2002, 12, 1), 24, Gender.Female),
+            ("20", "Marcos", "Ibáñez Nieto", "marcos@uclm.es", new DateOnly(2000, 5, 18), 26, Gender.Male),
+            ("21", "Alba", "Prieto Garrido", "alba@uclm.es", new DateOnly(2004, 9, 9), 22, Gender.Female),
+            ("22", "Raúl", "Campos Medina", "raul@uclm.es", new DateOnly(1999, 8, 14), 27, Gender.Male)
+        };
+
+        foreach (var (id, name, surname, email, birthDate, age, gender) in additionalUsers)
+        {
+            if (userManager.FindByNameAsync(email).Result == null)
+            {
+                ApplicationUser u = new ApplicationUser(id, name, surname, email, birthDate, age, gender)
+                {
+                    EmailConfirmed = true
+                };
+                var res = userManager.CreateAsync(u, "PlayerPass12$").Result;
+                if (res.Succeeded)
+                {
+                    userManager.AddToRoleAsync(u, roles[2]).Wait();
+                }
+            }
+        }
     }
 
     public static void SeedSports(ApplicationDbContext dbContext)
@@ -207,24 +261,30 @@ public class SeedData
         }
     }
 
-        public static void SeedReferees(ApplicationDbContext dbContext)
-    {
-        if (!dbContext.Referee.Any())
-        {
-            var football = dbContext.Sports.FirstOrDefault(s => s.Name == "Football");
-            if (football != null)
-            {
-                var referees = new List<Referee>
-                {
-                    new Referee(rating: 5, yearsRefereeing: 8, sportId: football.Id),
-                    new Referee(rating: 4, yearsRefereeing: 4, sportId: football.Id)
-                };
+      public static void SeedReferees(ApplicationDbContext dbContext)
+{
+    var football = dbContext.Sports.FirstOrDefault(s => s.Name == "Football");
+    var basketball = dbContext.Sports.FirstOrDefault(s => s.Name == "Basketball");
+    if (football == null || basketball == null) return;
 
-                dbContext.Referee.AddRange(referees);
-                dbContext.SaveChanges();
-            }
-        }
+    // referees created by the first version of the seed: they have no name, so they are replaced
+    var oldReferees = dbContext.Referee
+        .Where(r => r.Name == null && !dbContext.RefereeAssignedTo.Any(a => a.RefereeId == r.Id))
+        .ToList();
+    dbContext.Referee.RemoveRange(oldReferees);
+
+    // we look at all the users, not only at the referees, so no id is repeated
+    if (!dbContext.Users.Any(u => u.Id == "ref8"))
+    {
+        dbContext.Referee.AddRange(
+            new Referee("ref8", "Marta", "Ruiz", "marta@uclm.es", 5, 8, football.Id),
+            new Referee("ref9", "Jorge", "Mora", "jorge@uclm.es", 4, 4, football.Id),
+            new Referee("ref10", "Laura", "Gil", "laura@uclm.es", 3, 2, football.Id),
+            new Referee("ref11", "Pablo", "Sanz", "pablo@uclm.es", 4, 3, basketball.Id),
+            new Referee("ref12", "Irene", "Vega", "irene@uclm.es", 5, 6, basketball.Id));
     }
+    dbContext.SaveChanges();
+}
 
     public static void SeedGamesAndInvitations(ApplicationDbContext dbContext)
     {
@@ -384,6 +444,52 @@ public class SeedData
             if (tennis != null && sofia != null)
             {
                 interests.Add(new InterestedIn(tennis, sofia, 4));
+            }
+
+            var padel = dbContext.Sports.FirstOrDefault(s => s.Name == "Padel");
+
+            var extraInterests = new List<(string Email, string SportName, int Skill)>
+            {
+                ("peter.parker@uclm.es", "Football", 4),
+                ("peter.parker@uclm.es", "Basketball", 4),
+                ("mateo@uclm.es", "Football", 4),
+                ("david@uclm.es", "Football", 5),
+                ("laura@uclm.es", "Football", 3),
+                ("javier@uclm.es", "Football", 4),
+                ("sara@uclm.es", "Football", 5),
+                ("hugo@uclm.es", "Football", 3),
+                ("diego@uclm.es", "Football", 4),
+                ("carmen@uclm.es", "Football", 4),
+                ("pablo@uclm.es", "Football", 5),
+                ("lucia@uclm.es", "Football", 4),
+                ("marcos@uclm.es", "Basketball", 4),
+                ("diego@uclm.es", "Basketball", 4),
+                ("carmen@uclm.es", "Basketball", 5),
+                ("pablo@uclm.es", "Basketball", 3),
+                ("lucia@uclm.es", "Basketball", 4),
+                ("alba@uclm.es", "Tennis", 5),
+                ("raul@uclm.es", "Padel", 4),
+                ("marcos@uclm.es", "Tennis", 4),
+                ("diego@uclm.es", "Tennis", 3),
+                ("carmen@uclm.es", "Tennis", 4),
+                ("raul@uclm.es", "Padel", 4),
+                ("pablo@uclm.es", "Padel", 4),
+                ("lucia@uclm.es", "Padel", 5),
+                ("alba@uclm.es", "Padel", 4),
+                ("sofia@uclm.es", "Padel", 3)
+            };
+
+            foreach (var (userEmail, sportName, skill) in extraInterests)
+            {
+                var user = dbContext.Users.FirstOrDefault(u => u.UserName == userEmail);
+                var sport = sportName == "Football" ? football :
+                            sportName == "Basketball" ? basketball :
+                            sportName == "Tennis" ? tennis : padel;
+
+                if (user != null && sport != null)
+                {
+                    interests.Add(new InterestedIn(sport, user, skill));
+                }
             }
 
             dbContext.InterestedIns.AddRange(interests);

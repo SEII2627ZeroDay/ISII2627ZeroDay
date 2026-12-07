@@ -1,0 +1,313 @@
+.create-team-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2.5rem 2.5rem 4rem 2.5rem;
+    color: #FAFAFA;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.create-team-page .text-muted {
+    color: #A1A1AA !important;
+}
+
+/* STEPPER */
+.stepper-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.85rem 1.25rem;
+    background: #111115;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    overflow-x: auto;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748B;
+    white-space: nowrap;
+}
+
+.step-item.completed {
+    color: #10B981;
+}
+
+.step-item.active {
+    color: #C8FF00;
+    font-weight: 700;
+}
+
+.step-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.7rem;
+}
+
+.step-item.completed .step-index {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+}
+
+.step-item.active .step-index {
+    background: #C8FF00;
+    color: #08080A;
+    font-weight: 800;
+}
+
+.step-divider {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* HEADER */
+.page-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 1.5rem;
+}
+
+.kicker-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #C8FF00;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    color: #F8FAFC;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: #94A3B8;
+    font-size: 0.98rem;
+    margin-bottom: 0;
+    max-width: 700px;
+}
+
+/* CARDS */
+.tactical-card {
+    background: #111115;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.card-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0.85rem;
+}
+
+.card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: #F8FAFC;
+}
+
+.card-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    background: rgba(200, 255, 0, 0.1);
+    color: #C8FF00;
+    border: 1px solid rgba(200, 255, 0, 0.3);
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* FORMS */
+.form-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #E2E8F0;
+    margin-bottom: 0.35rem;
+}
+
+.form-label-xs {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 0.3rem;
+}
+
+.custom-input {
+    background: #0B0F16 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #F8FAFC !important;
+    border-radius: 4px;
+    font-size: 0.92rem;
+    padding: 0.65rem 0.85rem;
+    transition: all 0.15s ease;
+}
+
+.custom-input:focus {
+    border-color: #C8FF00 !important;
+    box-shadow: 0 0 0 2px rgba(200, 255, 0, 0.2) !important;
+    outline: none;
+}
+
+.custom-input::placeholder {
+    color: #64748B;
+}
+
+.input-sm {
+    font-size: 0.82rem;
+    padding: 0.45rem 0.65rem;
+}
+
+.form-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #64748B;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+/* BUTTONS */
+.btn-tactical-primary {
+    background: #C8FF00;
+    color: #08080A !important;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+}
+
+.btn-tactical-primary:hover:not(:disabled) {
+    background: #D97706;
+    transform: translateY(-1px);
+}
+
+.btn-tactical-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-tactical-ghost {
+    background: rgba(255, 255, 255, 0.05);
+    color: #E2E8F0 !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+}
+
+.btn-tactical-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF !important;
+}
+
+/* ROSTER INVITATIONS */
+.roster-invitation-list {
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.invitation-item-card {
+    background: #0B0F16;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+}
+
+.player-avatar-small {
+    width: 32px;
+    height: 32px;
+    background: #1C2636;
+    border: 1px solid rgba(200, 255, 0, 0.35);
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: #C8FF00;
+}
+
+.player-age-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: #64748B;
+}
+
+.btn-remove-sm {
+    background: transparent;
+    border: none;
+    color: #EF4444;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    transition: transform 0.15s ease;
+}
+
+.btn-remove-sm:hover {
+    transform: scale(1.2);
+}
+
+.roster-summary-box {
+    background: #0B0E14;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.custom-alert {
+    background: #2A1215;
+    border: 1px solid #EF4444;
+    color: #FCA5A5;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+}
+
+.alert-icon {
+    font-size: 1.25rem;
+    color: #EF4444;
+}
+
+.empty-roster-card {
+    background: #111115;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+}
