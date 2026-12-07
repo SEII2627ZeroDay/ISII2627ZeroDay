@@ -1,0 +1,459 @@
+.detail-team-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2.5rem 2.5rem 4rem 2.5rem;
+    color: #FAFAFA;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.detail-team-page .text-muted {
+    color: #A1A1AA !important;
+}
+
+/* STEPPER */
+.stepper-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.85rem 1.25rem;
+    background: #111115;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    overflow-x: auto;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748B;
+    white-space: nowrap;
+}
+
+.step-item.completed {
+    color: #10B981;
+}
+
+.step-item.active {
+    color: #C8FF00;
+    font-weight: 700;
+}
+
+.step-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.7rem;
+}
+
+.step-item.completed .step-index {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+}
+
+.step-item.active .step-index {
+    background: #C8FF00;
+    color: #08080A;
+    font-weight: 800;
+}
+
+.step-divider {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* REGISTRATION BANNER */
+.registration-success-banner {
+    background: linear-gradient(135deg, #141419 0%, #0D0D11 100%);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 8px;
+    padding: 2rem 2.25rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.banner-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: #10B981;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.banner-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10B981;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+}
+
+.team-title-heading {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    color: #F8FAFC;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.team-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+}
+
+.badge-sport {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #08080A;
+    background: #C8FF00;
+    padding: 0.25rem 0.75rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.25rem 0.65rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+}
+
+/* CARDS */
+.tactical-card {
+    background: #111115;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.card-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0.85rem;
+}
+
+.card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: #F8FAFC;
+}
+
+.card-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #C8FF00;
+    background: rgba(200, 255, 0, 0.12);
+    border: 1px solid rgba(200, 255, 0, 0.3);
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* CAPTAIN BOX */
+.captain-profile-box {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    padding: 0.5rem 0;
+}
+
+.captain-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: #192333;
+    border: 2px solid #C8FF00;
+    color: #C8FF00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 12px rgba(200, 255, 0, 0.25);
+}
+
+.captain-meta {
+    flex: 1;
+}
+
+.captain-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #F8FAFC;
+}
+
+.captain-details {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+}
+
+.captain-role-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: #10B981;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}
+
+.section-micro-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #64748B;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.description-text {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #94A3B8;
+}
+
+/* SPECS TABLE */
+.specs-table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+}
+
+.spec-label {
+    color: #64748B;
+}
+
+.spec-val {
+    color: #E2E8F0;
+    font-weight: 600;
+}
+
+/* TACTICAL TABLE */
+.tactical-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.88rem;
+}
+
+.tactical-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #64748B;
+    background: #111115;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-transform: uppercase;
+}
+
+.tactical-table td {
+    padding: 1rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: middle;
+}
+
+.table-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    background: #182230;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #C8FF00;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.athlete-fullname {
+    font-weight: 600;
+    color: #F8FAFC;
+}
+
+.age-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.status-badge-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #C8FF00;
+    background: rgba(200, 255, 0, 0.12);
+    border: 1px solid rgba(200, 255, 0, 0.35);
+    padding: 0.25rem 0.65rem;
+    border-radius: 3px;
+}
+
+.status-badge-accepted {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #10B981;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 0.25rem 0.65rem;
+    border-radius: 3px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.status-dot.amber {
+    background-color: #C8FF00;
+    box-shadow: 0 0 6px rgba(200, 255, 0, 0.8);
+}
+
+.status-dot.green {
+    background-color: #10B981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+}
+
+.invitation-quote {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-style: italic;
+    font-size: 0.84rem;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 2px solid #C8FF00;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0 4px 4px 0;
+}
+
+/* BUTTONS */
+.btn-tactical-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #C8FF00;
+    color: #08080A !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    padding: 0.75rem 1.4rem;
+    border-radius: 4px;
+    border: none;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-tactical-primary:hover {
+    background: #D97706;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(200, 255, 0, 0.35);
+}
+
+.btn-tactical-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: #E2E8F0 !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-tactical-ghost:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #FFFFFF !important;
+}
+
+.text-gold {
+    color: #C8FF00 !important;
+}
+
+.text-emerald {
+    color: #10B981 !important;
+}
+
+.custom-alert {
+    background: #1A1116;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #FCA5A5;
+    border-radius: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+}
+
+.alert-icon {
+    font-size: 1.2rem;
+    color: #EF4444;
+}
+
+@media (max-width: 768px) {
+    .registration-success-banner {
+        padding: 1.5rem 1.25rem;
+    }
+    .detail-actions-footer {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}

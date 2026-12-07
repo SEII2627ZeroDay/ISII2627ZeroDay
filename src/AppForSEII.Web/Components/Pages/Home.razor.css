@@ -1,0 +1,713 @@
+.v2-home {
+    width: 100%;
+    background-color: var(--bg-void);
+    overflow-x: clip;
+}
+
+.overlap-layer {
+    position: relative;
+    margin-top: -4vh;
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.75);
+}
+
+/* ================= SCENE 1: HERO ================= */
+.scene-hero {
+    position: relative;
+    min-height: 100vh;
+    padding: 5.5rem 2.5rem 4rem;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    perspective: var(--perspective-scene, 1200px);
+    z-index: 1;
+}
+
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('/images/hero-stadium.jpg');
+    background-size: cover;
+    background-position: center right;
+    filter: contrast(1.12) brightness(0.95) saturate(1.1);
+    will-change: transform;
+    z-index: 0;
+}
+
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, rgba(8, 8, 10, 0.55) 0%, rgba(8, 8, 10, 0.72) 52%, rgba(8, 8, 10, 0.88) 100%),
+        linear-gradient(180deg, rgba(8, 8, 10, 0.15) 0%, #08080A 100%);
+    z-index: 1;
+}
+
+.hero-pitch-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.hero-pitch-lines {
+    width: 90%;
+    max-width: 1200px;
+    transform-style: preserve-3d;
+}
+
+.hero-container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.hero-split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+.hero-visual {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    will-change: transform;
+}
+
+.hero-characters {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.85));
+}
+
+.hero-copy {
+    position: relative;
+    z-index: 3;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-volt);
+}
+
+.hero-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(4rem, 9.5vw, 8.75rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem;
+    color: var(--text-primary);
+}
+
+.hero-line-1,
+.hero-line-2 {
+    display: block;
+}
+
+.text-volt {
+    color: var(--accent-volt);
+}
+
+.hero-sub {
+    max-width: 580px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0 0 2.25rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+}
+
+.hero-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.metric-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.metric-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.75rem;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.metric-sep {
+    width: 1px;
+    height: 40px;
+    background-color: var(--border-subtle);
+}
+
+/* ================= SCENE 2: WORKFLOWS HORIZONTAL ================= */
+.scene-workflows {
+    background-color: #0B0B0E;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.wf-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 10;
+}
+
+.wf-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent-volt);
+    transform-origin: left center;
+    transform: scaleX(0.333);
+}
+
+.workflows-track {
+    display: flex;
+    width: 300vw;
+    min-height: 100vh;
+}
+
+.wf-panel {
+    position: relative;
+    width: 100vw;
+    min-height: 100vh;
+    padding: 6rem 4rem;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-right: 1px solid var(--border-subtle);
+}
+
+.wf-panel-num {
+    position: absolute;
+    right: 4rem;
+    top: 15%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(10rem, 22vw, 20rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.wf-panel-photo {
+    position: absolute;
+    right: 6%;
+    top: 14%;
+    bottom: 14%;
+    width: 48%;
+    background-size: cover;
+    background-position: center;
+    filter: contrast(1.08) brightness(0.7);
+    z-index: 2;
+}
+
+.wf-panel-body {
+    position: relative;
+    z-index: 3;
+    max-width: 560px;
+    background: rgba(8, 8, 10, 0.86);
+    padding: 2.5rem;
+    border-left: 4px solid var(--accent-volt);
+}
+
+.wf-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-volt);
+    margin-bottom: 0.6rem;
+}
+
+.wf-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    line-height: 0.95;
+    margin: 0 0 1rem;
+}
+
+.wf-desc {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0 0 1.75rem;
+}
+
+/* ================= SCENE 3: 3D ATHLETE DECK ================= */
+.scene-deck {
+    background-color: var(--bg-void);
+    min-height: 100vh;
+    padding: 5.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    perspective: var(--perspective-scene, 1200px);
+    z-index: 3;
+}
+
+.deck-header {
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto 3rem;
+}
+
+.section-tag {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-volt);
+    margin-bottom: 0.4rem;
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin: 0;
+}
+
+.deck-stage {
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    perspective: 1200px;
+}
+
+.deck-card {
+    height: 380px;
+    perspective: 1000px;
+    will-change: transform, opacity;
+}
+
+.deck-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #111115;
+    background-size: cover;
+    background-position: center top;
+    border: 1px solid var(--border-strong);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-style: preserve-3d;
+    overflow: hidden;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.75);
+    transition: border-color 0.2s ease;
+}
+
+.deck-card:hover .deck-card-inner {
+    border-color: var(--accent-volt);
+}
+
+.deck-card-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 8, 10, 0.68) 0%, rgba(8, 8, 10, 0.22) 45%, rgba(8, 8, 10, 0.94) 100%);
+    z-index: 0;
+}
+
+.deck-card-top,
+.deck-initials,
+.deck-card-bottom {
+    position: relative;
+    z-index: 1;
+}
+
+.deck-card-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+}
+
+.tile-sport {
+    color: var(--accent-volt);
+    font-weight: 700;
+}
+
+.tile-age {
+    color: var(--text-muted);
+}
+
+.deck-initials {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: 6.5rem;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.1);
+    text-align: center;
+}
+
+.tile-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.55rem;
+    margin-bottom: 0.75rem;
+}
+
+.tile-skill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.skill-label,
+.skill-val {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.skill-bars {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+}
+
+.skill-bar {
+    height: 5px;
+    flex: 1;
+    background: #27272F;
+}
+
+.skill-bar.filled {
+    background: var(--accent-volt);
+}
+
+.deck-empty {
+    max-width: 1400px;
+    margin: 0 auto;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    padding: 3rem;
+    border: 1px dashed var(--border-subtle);
+}
+
+/* ================= SCENE 4: 3D FIXTURE BOARD ================= */
+.scene-fixture {
+    background: linear-gradient(180deg, #101015 0%, #08080A 100%);
+    padding: 7rem 2.5rem;
+    perspective: var(--perspective-scene, 1200px);
+    z-index: 4;
+}
+
+.fixture-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    transform-style: preserve-3d;
+}
+
+.fixture-digits {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2rem 0 2.5rem;
+}
+
+.flap-box {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    padding: 0.85rem 1.5rem;
+    background: #16161C;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+}
+
+.flap-volt {
+    background: var(--accent-volt);
+    color: #08080A;
+    border-color: var(--accent-volt);
+}
+
+.fixture-matchup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    transform-style: preserve-3d;
+}
+
+.fixture-team {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+    line-height: 0.95;
+}
+
+.fixture-vs {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.25rem;
+    color: var(--accent-volt);
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--accent-volt);
+    transform: translateZ(60px);
+}
+
+.fixture-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.fixture-empty-note {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+/* ================= SCENE 5: OFFICIALS TEXT-MASK ZOOM ================= */
+.scene-officials {
+    position: relative;
+    min-height: 100vh;
+    background-color: #08080A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.officials-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(180deg, rgba(8, 8, 10, 0.55) 0%, rgba(8, 8, 10, 0.85) 100%),
+        url('/images/referee-ops.jpg');
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+}
+
+.officiated-mask {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(4.5rem, 17vw, 15rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    background-image: url('/images/referee-ops.jpg');
+    background-size: cover;
+    background-position: center;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(200, 255, 0, 0.45);
+    user-select: none;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.referees-overlay {
+    position: absolute;
+    z-index: 3;
+    text-align: center;
+    max-width: 680px;
+    padding: 2rem;
+}
+
+.officials-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin: 0 0 1rem;
+}
+
+.officials-sub {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin: 0 0 2rem;
+}
+
+/* ================= SCENE 6: OUTRO MARQUEE ================= */
+.scene-outro {
+    background-color: #08080A;
+    padding: 5rem 0 6rem;
+    overflow: hidden;
+    z-index: 6;
+}
+
+.marquee-wrap {
+    width: 100%;
+    overflow: hidden;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1.5rem 0;
+    margin-bottom: 4.5rem;
+}
+
+.marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    width: max-content;
+    will-change: transform;
+}
+
+.marquee-word {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.marquee-dot {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 3rem;
+    color: var(--accent-volt);
+}
+
+.outro-cta {
+    text-align: center;
+    padding: 0 2rem;
+}
+
+.outro-headline {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    margin: 0 0 2rem;
+}
+
+/* ================= RESPONSIVE (< 768px) ================= */
+@media (max-width: 767px) {
+    .scene-hero {
+        min-height: auto;
+        padding: 3.5rem 1.25rem 3.5rem;
+    }
+
+    .hero-split {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .workflows-track {
+        flex-direction: column;
+        width: 100%;
+        min-height: auto;
+    }
+
+    .wf-panel {
+        width: 100%;
+        min-height: 440px;
+        padding: 3rem 1.25rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .wf-panel-num {
+        position: sticky;
+        top: 80px;
+        right: auto;
+        font-size: 5rem;
+        margin-bottom: 1rem;
+    }
+
+    .wf-panel-photo {
+        width: 100%;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        opacity: 0.35;
+    }
+
+    .wf-panel-body {
+        padding: 1.5rem;
+    }
+
+    .deck-stage {
+        height: auto;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .deck-card {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        height: 280px;
+    }
+
+    .referees-overlay {
+        position: relative;
+    }
+
+    .officiated-mask {
+        display: none;
+    }
+}

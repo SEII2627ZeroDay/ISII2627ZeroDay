@@ -1,0 +1,60 @@
+:root {
+    /* Motion Easings */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* Motion Durations */
+    --dur-fast: 180ms;
+    --dur-base: 400ms;
+    --dur-slow: 800ms;
+
+    /* 3D Depth & Perspective */
+    --perspective-scene: 1200px;
+    --z-back: -180px;
+    --z-mid: 0px;
+    --z-front: 80px;
+}
+
+/* View Transitions API */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: vt-fade-out var(--dur-fast) var(--ease-in-out) forwards;
+}
+
+::view-transition-new(root) {
+    animation: vt-wipe-in var(--dur-base) var(--ease-out-expo) forwards;
+}
+
+@keyframes vt-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes vt-wipe-in {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+/* Accessible focus outline */
+:focus-visible {
+    outline: 2px solid var(--accent-volt, #C8FF00);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
