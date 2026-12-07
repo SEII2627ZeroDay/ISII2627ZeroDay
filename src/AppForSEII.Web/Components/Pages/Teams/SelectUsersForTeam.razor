@@ -308,6 +308,10 @@
                 .Distinct()
                 .OrderBy(s => s)
                 .ToList();
+            if (sportNames.Count == 0)
+            {
+                sportNames = new List<string> { "Basketball", "Football", "Padel", "Tennis" };
+            }
 
             if (SelectedCount > 0)
             {
