@@ -74,6 +74,9 @@ namespace AppForSEII.UIT.Shared
 
             _driver.FindElement(By.CssSelector("main button[type='submit']"))
                 .Click();
+
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            wait.Until(d => !d.Url.Contains("Account/Login", StringComparison.OrdinalIgnoreCase));
         }
 
 

@@ -7,13 +7,13 @@ namespace AppForSEII.UIT.Create_Team
     public class CreateTeam_PO : PageObject
     {
         private readonly By _nameInput = By.Id("TeamName");
-        private readonly By _maxMembersInput = By.Id("MaxMembers");
-        private readonly By _minAgeInput = By.Id("MinAge");
-        private readonly By _maxAgeInput = By.Id("MaxAge");
+        private readonly By _maxMembersInput = By.Id("TeamMaxMembers");
+        private readonly By _minAgeInput = By.Id("TeamMinAge");
+        private readonly By _maxAgeInput = By.Id("TeamMaxAge");
         private readonly By _sportSelect = By.Id("TeamSport");
         private readonly By _descriptionInput = By.Id("TeamDescription");
-        private readonly By _submitButton = By.Id("SubmitTeam");
-        private readonly By _errorAlert = By.Id("ErrorAlert");
+        private readonly By _submitButton = By.Id("CreateTeamButton");
+        private readonly By _errorAlert = By.Id("MessageError");
 
         public CreateTeam_PO(IWebDriver driver, ITestOutputHelper output)
             : base(driver, output)
@@ -53,17 +53,19 @@ namespace AppForSEII.UIT.Create_Team
 
         public void FillInvitationMessage(string userId, string message)
         {
-            By msgBy = By.Id($"InviteMessage_{userId}");
+            By msgBy = By.Id($"InvitationMessage_{userId}");
             WaitForBeingVisible(msgBy);
             var el = _driver.FindElement(msgBy);
             el.Clear();
             el.SendKeys(message);
+            el.SendKeys(Keys.Tab);
         }
 
         public void SubmitTeam()
         {
-            WaitForBeingClickable(_submitButton);
-            _driver.FindElement(_submitButton).Click();
+            WaitForBeingVisible(_submitButton);
+            var btn = _driver.FindElement(_submitButton);
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'}); arguments[0].click();", btn);
         }
 
         public string GetErrorMessage()

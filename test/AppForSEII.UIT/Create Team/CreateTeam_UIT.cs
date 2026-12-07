@@ -31,16 +31,16 @@ namespace AppForSEII.UIT.Create_Team
             string teamName = "Wolf" + DateTime.Now.Ticks.ToString()[^4..];
 
             // Act
-            _selectUsersPO.SearchUsers("Padel", null);
+            _selectUsersPO.SearchUsers("Tennis", null);
             _selectUsersPO.AddUserToSquad("5");
             _selectUsersPO.ProceedToCreateTeam();
 
-            _createTeamPO.FillTeamForm(teamName, 5, 18, 45, "Padel", "Friendly match");
+            _createTeamPO.FillTeamForm(teamName, 5, 18, 45, "Tennis", "Friendly match");
             _createTeamPO.FillInvitationMessage("5", "Join us!");
             _createTeamPO.SubmitTeam();
 
             // Assert
-            Assert.True(_detailTeamPO.CheckTeamDetail(teamName, "Padel"));
+            Assert.True(_detailTeamPO.CheckTeamDetail(teamName, "Tennis"));
         }
 
         [Theory]
@@ -70,7 +70,7 @@ namespace AppForSEII.UIT.Create_Team
             _selectUsersPO.AddUserToSquad("5");
             _selectUsersPO.ProceedToCreateTeam();
 
-            _createTeamPO.FillTeamForm("Red", 5, 18, 45, "Padel", "Short name test");
+            _createTeamPO.FillTeamForm("Red", 5, 18, 45, "Tennis", "Short name test");
             _createTeamPO.FillInvitationMessage("5", "Join us!");
             _createTeamPO.SubmitTeam();
 

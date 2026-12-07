@@ -462,7 +462,7 @@ public class SeedData
                 ("pablo@uclm.es", "Basketball", 3),
                 ("lucia@uclm.es", "Basketball", 4),
                 ("alba@uclm.es", "Tennis", 5),
-                ("raul@uclm.es", "Padel", 4)
+                ("raul@uclm.es", "Padel", 4),
                 ("marcos@uclm.es", "Tennis", 4),
                 ("diego@uclm.es", "Tennis", 3),
                 ("carmen@uclm.es", "Tennis", 4),

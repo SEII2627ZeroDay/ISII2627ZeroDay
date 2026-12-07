@@ -367,9 +367,6 @@
             // Resolve logged‑in user ID / email to set CaptainId
             var authState = await authStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
-            string? captainId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                               ?? user.Identity?.Name
-                               ?? user.FindFirst(ClaimTypes.Email)?.Value;
             string? captainId = user.Identity?.Name
                                ?? user.FindFirst(ClaimTypes.Email)?.Value
                                ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
