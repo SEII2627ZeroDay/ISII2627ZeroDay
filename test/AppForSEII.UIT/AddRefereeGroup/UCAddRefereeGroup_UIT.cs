@@ -43,7 +43,7 @@ namespace AppForSEII.UIT.AddRefereeGroup
 
         private void Precondition_perform_login()
         {
-            Perform_login("elena@uclm.es", "Password1234%");
+            Perform_login("peter.parker@uclm.es", "Password123!");
             // we wait until the login has finished: the user is redirected out of the login page
             new WebDriverWait(_driver, TimeSpan.FromSeconds(30)).Until(d => !d.Url.Contains("Account/Login"));
         }
