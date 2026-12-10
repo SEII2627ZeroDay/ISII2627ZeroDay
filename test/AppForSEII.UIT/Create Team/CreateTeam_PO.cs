@@ -63,6 +63,7 @@ namespace AppForSEII.UIT.Create_Team
 
         public void SubmitTeam()
         {
+            Thread.Sleep(200);
             WaitForBeingVisible(_submitButton);
             var btn = _driver.FindElement(_submitButton);
             ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'}); arguments[0].click();", btn);
