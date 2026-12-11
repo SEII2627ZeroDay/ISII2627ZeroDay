@@ -33,9 +33,9 @@ public class SeedData
         try
         {
             SeedSports(dbContext);
+            SeedReferees(dbContext);
             SeedTeams(dbContext);
             SeedInterests(dbContext);
-            SeedReferees(dbContext);
             SeedGamesAndInvitations(dbContext);
             SeedRefereeGroupsAndAssignments(dbContext);
         }

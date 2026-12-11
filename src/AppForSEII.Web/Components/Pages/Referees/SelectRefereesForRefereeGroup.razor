@@ -246,7 +246,7 @@
         {
             if (pageMotionMod != null)
             {
-                await pageMotionMod.InvokeVoidAsync("captureFlip", tableContainer, ".flip-item");
+                try { await pageMotionMod.InvokeVoidAsync("captureFlip", tableContainer, ".flip-item"); } catch { }
             }
             referees = await apiservice.GetRefereesForRefereeGroupAsync(sportId, minYearsRefereeing);
             pendingFlip = true;
