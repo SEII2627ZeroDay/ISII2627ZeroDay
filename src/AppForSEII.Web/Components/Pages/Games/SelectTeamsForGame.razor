@@ -1,0 +1,419 @@
+@page "/games/selectteamsforgame"
+@implements IAsyncDisposable
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<SelectTeamsForGame> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject GameStateContainer gameState
+@inject NavigationManager navigation
+@inject IJSRuntime JS
+
+@attribute [Authorize]
+
+<PageTitle>Select Teams for Game // APPFORSEII</PageTitle>
+
+<div class="select-users-page" @ref="pageRoot">
+    <!-- PHOTOGRAPHIC PARALLAX PAGE HEADER -->
+    <div class="page-hero mb-4">
+        <div class="page-hero-bg" style="background-image: url('/images/sport-football.jpg');" aria-hidden="true"></div>
+        <div class="page-hero-scrim" aria-hidden="true"></div>
+        <div class="page-hero-content">
+            <span class="kicker-tag">USE CASE 02 // MATCHMAKING PROTOCOL</span>
+            <h1 class="page-title page-hero-title">SCOUT &amp; SELECT TEAMS</h1>
+            <p class="page-subtitle">Filter registered squads by captain and discipline, curate your match invitation cart, and proceed to game scheduling.</p>
+        </div>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item active">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMS</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">02</span>
+            <span class="step-label">GAME CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED MATCH</span>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div>@messageError</div>
+        </div>
+    }
+
+    <!-- SELECTION STATUS & CONFIRMATION ACTION BAR -->
+    <div class="selection-action-bar mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="selection-indicator">
+                <span class="status-indicator"></span>
+                <span class="indicator-label">TEAMS SELECTED:</span>
+                <span class="indicator-count" id="SelectedCount">@SelectedCount</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn-tactical-ghost" id="showSelectedTeams" @onclick="@ToggleSelectedTeams">
+                    Selected Teams (@SelectedCount)
+                </button>
+                <button type="button" class="btn-tactical-primary" id="ConfirmTeams" @onclick="@ConfirmTeams" disabled="@confirmButtonDisabled">
+                    Confirm Selection &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH & FILTER TACTICAL PANEL (Alternative Flow 2) -->
+    <div class="tactical-card p-3 mb-4">
+        <div class="filter-panel-header mb-2">
+            <span class="filter-title">FILTER AVAILABLE TEAMS</span>
+        </div>
+        <div class="input-group custom-filter-group">
+            <span class="input-group-text filter-addon">Captain</span>
+            <input type="text"
+                   class="form-control filter-select"
+                   placeholder="Filter by captain's name..."
+                   aria-label="Filter by captain name"
+                   @bind="captainNameFilter"
+                   id="inputCaptainName" />
+
+            <span class="input-group-text filter-addon">Sport</span>
+            <select class="form-select filter-select" aria-label="Filter by sport" @bind="sportSelected" id="selectSport">
+                <option value="All">All Disciplines</option>
+                @foreach (string sportName in sportNames)
+                {
+                    <option value="@sportName" id="sportNameSelected_@sportName">@sportName</option>
+                }
+            </select>
+
+            <button class="btn btn-search-tactical" id="searchTeams" @onclick="@SearchTeams">
+                Search available teams
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN TEAMS LIST & SELECTION CART LAYOUT -->
+    <div class="row g-4">
+        <div class="@(showSelectedTeams ? "col-lg-8" : "col-12")">
+            @if (teams == null)
+            {
+                <div class="tactical-card p-5 text-center">
+                    <div class="spinner-border text-warning mb-3" role="status">
+                        <span class="visually-hidden">Loading teams...</span>
+                    </div>
+                    <p class="text-muted mb-0">Querying registered teams from league database...</p>
+                </div>
+            }
+            else if (teams.Count == 0)
+            {
+                <!-- Alternative Flow 1 - No available teams -->
+                <div class="alert alert-warning custom-warning-alert mb-4" role="alert" id="NoTeamsWarning">
+                    <span class="warning-icon">⚠</span>
+                    <div>
+                        <strong>No Available Teams Found:</strong> There are no available teams matching your search criteria. Try selecting "All Disciplines" or clearing the captain filter.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="scout-grid" id="TableOfTeams" @ref="tableContainer">
+                    @foreach (var team in teams)
+                    {
+                        var isSelected = IsTeamSelected(team.Name);
+                        var photoUrl = GetSportPhoto(team.Sport);
+                        <article id="TeamData_@team.Name"
+                                 data-flip-id="team-@team.Id"
+                                 class="scout-card flip-item @(isSelected ? "row-selected" : "")">
+                            <div class="scout-card-media" style="background-image: url('@photoUrl');">
+                                <div class="scout-card-scrim"></div>
+                                <div class="scout-card-top">
+                                    <span class="sport-badge">@(string.IsNullOrWhiteSpace(team.Sport) ? "GENERAL" : team.Sport.ToUpper())</span>
+                                    <span class="age-pill">AGES @team.MinAge-@team.MaxAge</span>
+                                </div>
+                                <div class="scout-card-initials">@GetTeamInitials(team.Name)</div>
+                            </div>
+                            <div class="scout-card-body">
+                                <div class="scout-name">@team.Name</div>
+                                <div class="small text-muted mt-1">
+                                    <strong>Captain:</strong> @team.CaptainName @team.CaptainSurname
+                                </div>
+                                <div class="small text-muted mb-3">
+                                    <strong>Max Members:</strong> @team.MaxMembers
+                                </div>
+
+                                @if (isSelected)
+                                {
+                                    <button class="btn-selected-sm w-100" id="teamToInvite_@team.Name" disabled>
+                                        ✓ Selected for Game
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn-add-sm w-100" id="teamToInvite_@team.Name" @onclick="@(() => AddTeam(team))">
+                                        + Invite to Game
+                                    </button>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (showSelectedTeams)
+        {
+            <div class="col-lg-4" id="SelectedTeamsCart">
+                <div class="tactical-card p-4 sticky-cart">
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">SELECTED TEAMS</span>
+                        <span class="card-badge">CART: @SelectedCount</span>
+                    </div>
+
+                    @if (SelectedCount == 0)
+                    {
+                        <div class="empty-cart-state text-center py-4">
+                            <span class="empty-cart-icon">◻</span>
+                            <p class="text-muted small mb-0">No teams selected yet.<br />Click "+ Invite to Game" on squads from the roster.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-3">Click on any squad tag below to remove it from your match invitation list.</p>
+
+                        <div class="selected-tags-stack mb-3">
+                            @foreach (GameInvitationDTO item in game.GameInvitations!)
+                            {
+                                <button type="button"
+                                        class="cart-player-tag"
+                                        id="TeamSelected_@item.TeamName"
+                                        title="Click to remove from game"
+                                        @onclick="@(() => RemoveTeam(item))">
+                                    <span class="tag-name">@item.TeamName (@item.SportName)</span>
+                                    <span class="tag-age">Cap: @item.Captain</span>
+                                    <span class="tag-remove">&times;</span>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="cart-summary-box p-3 mb-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Teams Invited:</span>
+                                <span class="text-light fw-bold">@SelectedCount</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted pt-2 border-top border-secondary-subtle">
+                                <span>Discipline:</span>
+                                <span class="text-gold fw-bold">@(game.GameInvitations.FirstOrDefault()?.SportName ?? "-")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            <button type="button" class="btn-tactical-primary w-100" @onclick="@ConfirmTeams" disabled="@confirmButtonDisabled">
+                                Proceed with @SelectedCount Teams &rarr;
+                            </button>
+                            <button type="button" class="btn-clear-cart" id="ClearCart" @onclick="@ClearCart">
+                                Clear Entire Selection
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private ICollection<TeamDetailDTO>? teams;
+    private IList<string> sportNames = new List<string> { "Basketball", "Football", "Padel", "Tennis" };
+    private string captainNameFilter = "";
+    // Alternative Flow 2.1: by default one of the registered sports is used
+    private string sportSelected = "Football";
+    private string messageError = "";
+    private bool showSelectedTeams = false;
+
+    private GameForCreateDTO game => gameState.Game;
+    private int SelectedCount => game.GameInvitations?.Count ?? 0;
+    private bool confirmButtonDisabled => SelectedCount == 0;
+
+    private bool IsTeamSelected(string teamName) =>
+        game.GameInvitations?.Any(t => t.TeamName == teamName) ?? false;
+
+    private void ToggleSelectedTeams()
+    {
+        showSelectedTeams = !showSelectedTeams;
+    }
+
+    private void AddTeam(TeamDetailDTO team)
+    {
+        gameState.AddTeamToGame(team);
+        showSelectedTeams = true;
+    }
+
+    private void RemoveTeam(GameInvitationDTO item)
+    {
+        gameState.RemoveTeamFromGame(item);
+        if (SelectedCount == 0)
+        {
+            showSelectedTeams = false;
+        }
+    }
+
+    private void ClearCart()
+    {
+        gameState.ClearGameCart();
+        showSelectedTeams = false;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Obtenemos todos los equipos inicialmente para poblar dinámicamente los deportes disponibles
+            var allTeams = await apiservice.GetTeamsForGameAsync(null, null);
+            var availableSports = (allTeams ?? new List<TeamDetailDTO>())
+                .Select(t => t.Sport)
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Distinct()
+                .OrderBy(s => s)
+                .ToList();
+
+            if (availableSports.Count > 0)
+            {
+                sportNames = availableSports;
+                if (!sportNames.Contains(sportSelected))
+                {
+                    sportSelected = sportNames.First();
+                }
+            }
+
+            // Aplicamos el filtro por defecto de deporte registrado (Alternative Flow 2.1)
+            teams = (allTeams ?? new List<TeamDetailDTO>())
+                .Where(t => string.Equals(t.Sport, sportSelected, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (SelectedCount > 0)
+            {
+                showSelectedTeams = true;
+            }
+        }
+        catch (ApiException ex)
+        {
+            teams = new List<TeamDetailDTO>();
+            messageError = "Error! Unable to load available teams from the API.";
+            logger.LogError(ex, "Error while connecting to the GetTeamsForGameAsync service");
+        }
+        catch (Exception ex)
+        {
+            teams = new List<TeamDetailDTO>();
+            messageError = "Error! Could not connect to the API server.";
+            logger.LogError(ex, "Unexpected error while loading teams for game");
+        }
+    }
+
+    private async Task SearchTeams()
+    {
+        messageError = "";
+        string? nameFilter = string.IsNullOrWhiteSpace(captainNameFilter) ? null : captainNameFilter.Trim();
+        string? sportFilter = sportSelected == "All" ? null : sportSelected;
+
+        try
+        {
+            if (pageMotionMod != null)
+            {
+                await pageMotionMod.InvokeVoidAsync("captureFlip", tableContainer, ".flip-item");
+            }
+
+            var filtered = await apiservice.GetTeamsForGameAsync(nameFilter, sportFilter);
+            teams = (filtered ?? new List<TeamDetailDTO>()).ToList();
+            pendingFlip = true;
+        }
+        catch (ApiException ex)
+        {
+            teams = new List<TeamDetailDTO>();
+            messageError = "Error! Unable to filter teams from the API.";
+            logger.LogError(ex, "Error while connecting to the GetTeamsForGameAsync service");
+        }
+        catch (Exception ex)
+        {
+            teams = new List<TeamDetailDTO>();
+            messageError = "Error! Could not connect to the API server.";
+            logger.LogError(ex, "Unexpected error while filtering teams for game");
+        }
+    }
+
+    private void ConfirmTeams()
+    {
+        if (game.GameInvitations != null && game.GameInvitations.Any())
+        {
+            if (string.IsNullOrEmpty(game.SportName))
+            {
+                game.SportName = game.GameInvitations.First().SportName;
+            }
+            navigation.NavigateTo("/games/creategame");
+        }
+    }
+
+    private ElementReference pageRoot;
+    private ElementReference tableContainer;
+    private IJSObjectReference? pageMotionMod;
+    private bool pendingFlip = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                pageMotionMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/app-pages.js");
+                await pageMotionMod.InvokeVoidAsync("initPageMotion", pageRoot);
+            }
+            catch { }
+        }
+        if (pendingFlip && pageMotionMod != null)
+        {
+            pendingFlip = false;
+            try { await pageMotionMod.InvokeVoidAsync("playFlip"); } catch { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (pageMotionMod != null)
+        {
+            try
+            {
+                await pageMotionMod.InvokeVoidAsync("destroyPageMotion");
+                await pageMotionMod.DisposeAsync();
+            }
+            catch { }
+        }
+    }
+
+    private static string GetTeamInitials(string? teamName)
+    {
+        if (string.IsNullOrWhiteSpace(teamName)) return "TM";
+        var parts = teamName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[1][0])}";
+        return teamName.Length >= 2 ? teamName.Substring(0, 2).ToUpper() : teamName.ToUpper();
+    }
+
+    private static string GetSportPhoto(string? sport)
+    {
+        var s = (sport ?? "").Trim().ToLowerInvariant();
+        return s switch
+        {
+            "football" => "/images/sport-football.jpg",
+            "basketball" => "/images/sport-basketball.jpg",
+            "tennis" => "/images/sport-tennis.jpg",
+            "padel" => "/images/sport-padel.jpg",
+            _ => "/images/squad-action.jpg"
+        };
+    }
+}
