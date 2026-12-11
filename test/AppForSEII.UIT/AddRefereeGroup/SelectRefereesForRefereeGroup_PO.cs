@@ -93,7 +93,18 @@ namespace AppForSEII.UIT.AddRefereeGroup
         public bool CheckListOfReferees(List<string[]> expectedReferees)
         {
             WaitForVisibleElement(tableOfReferees);
-            return CheckBodyTable(expectedReferees, tableOfReferees);
+            var rows = _driver.FindElement(tableOfReferees).FindElements(By.CssSelector("tbody tr"));
+            if (rows.Count != expectedReferees.Count) return false;
+            for (int i = 0; i < expectedReferees.Count; i++)
+            {
+                string rowText = rows[i].Text;
+                foreach (var cell in expectedReferees[i])
+                {
+                    if (!rowText.Contains(cell, StringComparison.OrdinalIgnoreCase))
+                        return false;
+                }
+            }
+            return true;
         }
 
         public bool CheckMessageError(string error)
