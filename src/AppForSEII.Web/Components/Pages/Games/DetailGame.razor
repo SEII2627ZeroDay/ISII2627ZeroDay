@@ -1,0 +1,230 @@
+@page "/games/detailgame"
+@implements IAsyncDisposable
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<DetailGame> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject NavigationManager navigation
+@inject IJSRuntime JS
+
+@attribute [Authorize]
+
+<PageTitle>Game Details // APPFORSEII</PageTitle>
+
+<div class="select-users-page" @ref="pageRoot">
+    <!-- PHOTOGRAPHIC PARALLAX PAGE HEADER -->
+    <div class="page-hero mb-4">
+        <div class="page-hero-bg" style="background-image: url('/images/sport-football.jpg');" aria-hidden="true"></div>
+        <div class="page-hero-scrim" aria-hidden="true"></div>
+        <div class="page-hero-content">
+            <span class="kicker-tag">USE CASE 02 // MATCH DOSSIER</span>
+            <h1 class="page-title page-hero-title">GAME DETAILS &amp; INVITATIONS</h1>
+            <p class="page-subtitle">Official summary of the scheduled match, venue details, and dispatched team invitations.</p>
+        </div>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMS</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">02</span>
+            <span class="step-label">GAME CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item active">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED MATCH</span>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div>@messageError</div>
+        </div>
+    }
+    else if (game == null)
+    {
+        <div class="tactical-card p-5 text-center">
+            <div class="spinner-border text-warning mb-3" role="status">
+                <span class="visually-hidden">Loading game details...</span>
+            </div>
+            <p class="text-muted mb-0">Retrieving match dossier from league database...</p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success mb-4" role="alert" id="GameCreatedSuccess">
+            <strong>Match Scheduled!</strong> The game <strong>@game.Name</strong> has been created and invitations have been sent as pending.
+        </div>
+
+        <!-- GAME INFORMATION CARD -->
+        <div class="tactical-card p-4 mb-4">
+            <div class="card-header-bar mb-3">
+                <span class="card-title">MATCH INFORMATION</span>
+                <span class="card-badge">@game.SportName.ToUpper()</span>
+            </div>
+
+            <div class="row g-3" id="GameDetailsInfo">
+                <div class="col-md-6">
+                    <div class="small text-muted">GAME NAME</div>
+                    <div class="fw-bold fs-5" id="GameName">@game.Name</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">SPORT</div>
+                    <div class="fw-bold" id="GameSport">@game.SportName</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">DATE &amp; TIME</div>
+                    <div class="fw-bold" id="GameDate">@game.Date.LocalDateTime.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">PLACE / VENUE</div>
+                    <div class="fw-bold" id="GamePlace">@game.Place</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">RESPONSIBLE ORGANIZER</div>
+                    <div class="fw-bold" id="GameResponsible">@game.ResponsibleUserName</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">DESCRIPTION</div>
+                    <div id="GameDescription">
+                        @(string.IsNullOrWhiteSpace(game.Description) ? "No description provided." : game.Description)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVITED TEAMS TABLE -->
+        <div class="tactical-card p-4 mb-4">
+            <div class="card-header-bar mb-3">
+                <span class="card-title">INVITED TEAMS</span>
+                <span class="card-badge">TOTAL: @(game.GameInvitations?.Count ?? 0)</span>
+            </div>
+
+            @if (game.GameInvitations == null || game.GameInvitations.Count == 0)
+            {
+                <p class="text-muted mb-0">No teams were invited to this game.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" id="TableOfInvitedTeams">
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Captain</th>
+                                <th>Max Members</th>
+                                <th>Age Range</th>
+                                <th>Sport</th>
+                                <th>Status</th>
+                                <th>Invitation Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var invitation in game.GameInvitations)
+                            {
+                                <tr id="InvitedTeam_@invitation.TeamName">
+                                    <td class="fw-bold">@invitation.TeamName</td>
+                                    <td>@invitation.Captain</td>
+                                    <td>@invitation.MaxMembers</td>
+                                    <td>@invitation.MinAge - @invitation.MaxAge yrs</td>
+                                    <td>@invitation.SportName</td>
+                                    <td>
+                                        <span class="badge @(invitation.InvitationAccepted ? "bg-success" : "bg-warning text-dark")">
+                                            @(invitation.InvitationAccepted ? "Accepted" : "Pending")
+                                        </span>
+                                    </td>
+                                    <td>@invitation.InvitationMessage</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn-tactical-primary" id="CreateAnotherGame" @onclick="GoToSelectTeams">
+                Schedule Another Game &rarr;
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? GameId { get; set; }
+
+    private GameDetailDTO? game;
+    private string messageError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (GameId == null || GameId <= 0)
+        {
+            messageError = "Error! No valid Game ID was provided.";
+            return;
+        }
+
+        try
+        {
+            game = await apiservice.GetGameAsync(GameId);
+        }
+        catch (ApiException<ProblemDetails> ex) when (ex.StatusCode == 404)
+        {
+            messageError = $"Error! Game with ID {GameId} was not found.";
+            logger.LogError(ex, "Game with id {GameId} not found", GameId);
+        }
+        catch (ApiException ex)
+        {
+            messageError = "Error! Unable to retrieve game details from the API.";
+            logger.LogError(ex, "Error while connecting to GetGameAsync service");
+        }
+        catch (Exception ex)
+        {
+            messageError = "Error! Could not connect to the API server.";
+            logger.LogError(ex, "Unexpected error while loading game details");
+        }
+    }
+
+    private void GoToSelectTeams()
+    {
+        navigation.NavigateTo("/games/selectteamsforgame");
+    }
+
+    private ElementReference pageRoot;
+    private IJSObjectReference? pageMotionMod;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                pageMotionMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/app-pages.js");
+                await pageMotionMod.InvokeVoidAsync("initPageMotion", pageRoot);
+            }
+            catch { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (pageMotionMod != null)
+        {
+            try
+            {
+                await pageMotionMod.InvokeVoidAsync("destroyPageMotion");
+                await pageMotionMod.DisposeAsync();
+            }
+            catch { }
+        }
+    }
+}
