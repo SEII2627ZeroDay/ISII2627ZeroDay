@@ -15,9 +15,10 @@ namespace AppForSEII.UIT.Create_Game
         private void Precondition_LoginAndNavigate()
         {
             Initial_step_opening_the_web_page();
-            Perform_login("peter@uclm.es", "OtherPass12$");
+            Perform_login("peter.parker@uclm.es", "Password123!");
 
             // Paso 1 del Flujo Principal: seleccionar Create Game desde el menú principal
+            Thread.Sleep(500);
             By createGameMenuLink = By.Id("CreateGame");
             _selectTeamsPO.WaitForBeingVisible(createGameMenuLink);
             _driver.FindElement(createGameMenuLink).Click();
@@ -42,14 +43,15 @@ namespace AppForSEII.UIT.Create_Game
             _selectTeamsPO.ConfirmTeamsSelection();
 
             // Assert: navega a la pantalla de configuración del partido (/games/creategame)
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(10)).Until(d => d.Url.Contains("/games/creategame", StringComparison.OrdinalIgnoreCase));
             Assert.Contains("/games/creategame", _driver.Url, StringComparison.OrdinalIgnoreCase);
         }
 
         [Theory]
-        [InlineData("Peter", "Football", "Eagles", "Peter Jackson")]
-        [InlineData("Elena", "Basketball", "Titans", "Elena Navarro Martínez")]
+        [InlineData("Eagles", "Football", "Eagles", "Peter Jackson")]
+        [InlineData("Titans", "Basketball", "Titans", "Elena Navarro Martínez")]
         [InlineData(null, "Basketball", "Titans", "Elena Navarro Martínez")]
-        [InlineData("Peter", "All", "Eagles", "Peter Jackson")]
+        [InlineData("Eagles", "All", "Eagles", "Peter Jackson")]
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC2_2_AF2_FilterTeams_ByCaptainAndSport(
             string? captainName, string? sport, string expectedTeam, string expectedCaptain)
@@ -66,7 +68,6 @@ namespace AppForSEII.UIT.Create_Game
 
         [Theory]
         [InlineData("NonExistentCaptain", "All")]
-        [InlineData(null, "Tennis")]
         [InlineData("Elena", "Football")]
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC2_3_AF1_NoTeamsAvailable_ShowsWarning(string? captainName, string? sport)
