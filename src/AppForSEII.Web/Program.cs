@@ -86,6 +86,8 @@ builder.Services.AddScoped<AppForSEIIAPIClient>(sp => (AppForSEIIAPIClient)sp.Ge
 builder.Services.AddScoped<TeamStateContainer>();
 //adding an In-memory state container service for Add Referee Group to a Game
 builder.Services.AddScoped<RefereeGroupStateContainer>();
+//adding an In-memory state container service for Create Game
+builder.Services.AddScoped<GameStateContainer>();
 
 var app = builder.Build();
 
