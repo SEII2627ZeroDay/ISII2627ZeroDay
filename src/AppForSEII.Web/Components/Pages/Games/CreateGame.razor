@@ -1,0 +1,428 @@
+@page "/games/creategame"
+@implements IAsyncDisposable
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject ILogger<CreateGame> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject GameStateContainer gameState
+@inject AuthenticationStateProvider authenticationStateProvider
+@inject NavigationManager navigation
+@inject IJSRuntime JS
+
+@attribute [Authorize]
+
+<PageTitle>Create Game // APPFORSEII</PageTitle>
+
+<div class="select-users-page" @ref="pageRoot">
+    <!-- PHOTOGRAPHIC PARALLAX PAGE HEADER -->
+    <div class="page-hero mb-4">
+        <div class="page-hero-bg" style="background-image: url('/images/sport-football.jpg');" aria-hidden="true"></div>
+        <div class="page-hero-scrim" aria-hidden="true"></div>
+        <div class="page-hero-content">
+            <span class="kicker-tag">USE CASE 02 // MATCH CONFIGURATION</span>
+            <h1 class="page-title page-hero-title">CONFIGURE &amp; SCHEDULE GAME</h1>
+            <p class="page-subtitle">Enter match venue, date, and custom invitation messages for each selected squad.</p>
+        </div>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper-bar mb-4">
+        <div class="step-item">
+            <span class="step-index">01</span>
+            <span class="step-label">SELECT TEAMS</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item active">
+            <span class="step-index">02</span>
+            <span class="step-label">GAME CONFIGURATION</span>
+        </div>
+        <div class="step-divider">&rarr;</div>
+        <div class="step-item">
+            <span class="step-index">03</span>
+            <span class="step-label">CONFIRMED MATCH</span>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="alert alert-danger custom-alert mb-4" role="alert" id="MessageError">
+            <span class="alert-icon">⚠</span>
+            <div>@messageError</div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- COLUMNA IZQUIERDA: FORMULARIO DEL PARTIDO (Paso 5) -->
+        <div class="col-lg-7">
+            <div class="tactical-card p-4">
+                <div class="card-header-bar mb-3">
+                    <span class="card-title">MATCH DETAILS</span>
+                    <span class="card-badge">STEP 02</span>
+                </div>
+
+                <EditForm Model="game" OnValidSubmit="OpenConfirmDialog">
+                    <DataAnnotationsValidator />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="Name" class="form-label">Game Name *</label>
+                            <InputText id="Name" class="form-control" @bind-Value="game.Name" placeholder="e.g. Champions Cup Final" />
+                            <ValidationMessage For="@(() => game.Name)" class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="SportName" class="form-label">Sport *</label>
+                            <InputText id="SportName" class="form-control" @bind-Value="game.SportName" readonly />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="GameDate" class="form-label">Date &amp; Time *</label>
+                            <input type="datetime-local"
+                                   id="GameDate"
+                                   class="form-control"
+                                   value="@gameDateTimeLocal.ToString("yyyy-MM-ddTHH:mm")"
+                                   @onchange="OnDateChanged" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="Place" class="form-label">Place / Venue (min. 6 chars) *</label>
+                            <InputText id="Place" class="form-control" @bind-Value="game.Place" placeholder="e.g. Campus Central Stadium" />
+                            <ValidationMessage For="@(() => game.Place)" class="text-danger small" />
+                        </div>
+
+                        <div class="col-12">
+                            <label for="Description" class="form-label">Description (Optional)</label>
+                            <InputTextArea id="Description" class="form-control" rows="2" @bind-Value="game.Description" placeholder="Additional match rules or notes..." />
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- MENSAJES DE INVITACIÓN POR EQUIPO (Paso 5: > 10 chars cada uno) -->
+                    <div class="card-header-bar mb-3">
+                        <span class="card-title">TEAM INVITATION MESSAGES *</span>
+                        <span class="card-badge">MIN. 11 CHARS EACH</span>
+                    </div>
+
+                    @if (game.GameInvitations == null || game.GameInvitations.Count == 0)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            No teams selected. Please return to step 1 to select teams.
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var invitation in game.GameInvitations)
+                        {
+                            <div class="mb-3 p-3 border rounded">
+                                <label for="Message_@invitation.TeamName" class="form-label fw-bold">
+                                    Invitation message for @invitation.TeamName *
+                                </label>
+                                <input type="text"
+                                       id="Message_@invitation.TeamName"
+                                       class="form-control"
+                                       placeholder="Write an invitation message (more than 10 characters)..."
+                                       @bind="invitation.InvitationMessage" />
+                            </div>
+                        }
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <button type="button" class="btn-tactical-ghost" id="ModifyTeams" @onclick="GoBackToSelectTeams">
+                            &larr; Modify Selected Teams
+                        </button>
+
+                        <button type="submit" class="btn-tactical-primary" id="SubmitGame">
+                            Confirm &amp; Create Game &rarr;
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: RESUMEN DE EQUIPOS SELECCIONADOS (Paso 4) -->
+        <div class="col-lg-5">
+            <div class="tactical-card p-4 sticky-cart">
+                <div class="card-header-bar mb-3">
+                    <span class="card-title">SELECTED TEAMS SUMMARY</span>
+                    <span class="card-badge">TOTAL: @(game.GameInvitations?.Count ?? 0)</span>
+                </div>
+
+                @if (game.GameInvitations != null && game.GameInvitations.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm align-middle mb-0" id="TableOfSelectedTeams">
+                            <thead>
+                                <tr>
+                                    <th>Team</th>
+                                    <th>Captain</th>
+                                    <th>Members</th>
+                                    <th>Ages</th>
+                                    <th>Sport</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var inv in game.GameInvitations)
+                                {
+                                    <tr id="SelectedTeamRow_@inv.TeamName">
+                                        <td class="fw-bold">@inv.TeamName</td>
+                                        <td>@inv.Captain</td>
+                                        <td>@inv.MaxMembers</td>
+                                        <td>@inv.MinAge-@inv.MaxAge</td>
+                                        <td>@inv.SportName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN -->
+@if (showConfirmDialog)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.7);" id="ConfirmDialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Confirm Game Creation</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseConfirmDialog"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to schedule the game <strong>@game.Name</strong> and send invitations to <strong>@(game.GameInvitations?.Count ?? 0)</strong> teams?</p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" id="CancelCreateModal" @onclick="CloseConfirmDialog">Cancel</button>
+                    <button type="button" class="btn btn-success" id="ConfirmCreateModal" @onclick="SaveGame">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private GameForCreateDTO game => gameState.Game;
+    private DateTime gameDateTimeLocal = DateTime.Now.AddDays(1);
+    private string messageError = "";
+    private bool showConfirmDialog = false;
+    private string currentUserName = "";
+    private string currentUserFullName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Si no hay equipos seleccionados, redirigir al paso 1
+        if (game.GameInvitations == null || game.GameInvitations.Count == 0)
+        {
+            navigation.NavigateTo("/games/selectteamsforgame");
+            return;
+        }
+
+        // Inicializar deporte y fecha por defecto
+        if (string.IsNullOrWhiteSpace(game.SportName))
+        {
+            game.SportName = game.GameInvitations.First().SportName;
+        }
+
+        if (game.Date == default)
+        {
+            game.Date = new DateTimeOffset(gameDateTimeLocal);
+        }
+        else
+        {
+            gameDateTimeLocal = game.Date.LocalDateTime;
+        }
+
+        // Obtener usuario autenticado (Pre-condition & Post-condition)
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            currentUserName = user.Identity.Name ?? "";
+            game.ResponsibleUserName = currentUserName;
+
+            try
+            {
+                var allUsers = await apiservice.IndexAsync();
+                var loggedAppUser = allUsers?.FirstOrDefault(u =>
+                    string.Equals(u.UserName, currentUserName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(u.Email, currentUserName, StringComparison.OrdinalIgnoreCase));
+
+                if (loggedAppUser != null)
+                {
+                    currentUserFullName = $"{loggedAppUser.Name} {loggedAppUser.Surname}".Trim();
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not fetch full user profile for captain verification.");
+            }
+        }
+    }
+
+    private void OnDateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var parsedDate))
+        {
+            gameDateTimeLocal = parsedDate;
+            game.Date = new DateTimeOffset(parsedDate);
+        }
+    }
+
+    private void GoBackToSelectTeams()
+    {
+        navigation.NavigateTo("/games/selectteamsforgame");
+    }
+
+    private void CloseConfirmDialog()
+    {
+        showConfirmDialog = false;
+    }
+
+    private bool ValidateBeforeSubmit()
+    {
+        messageError = "";
+
+        // Alternative Flow 3: número mínimo de equipos (al menos 2 equipos para un partido)
+        if (game.GameInvitations == null || game.GameInvitations.Count < 2)
+        {
+            messageError = "Error! You must select at least the minimum number of teams required by the sport (2 teams). Please return to step 2 to select additional teams.";
+            return false;
+        }
+
+        // Verificar que todos los equipos seleccionados sean del mismo deporte
+        var distinctSports = game.GameInvitations.Select(i => i.SportName).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        if (distinctSports > 1)
+        {
+            messageError = "Error! All selected teams must belong to the same sport.";
+            return false;
+        }
+
+        // Alternative Flow 4: El usuario debe ser capitán de al menos uno de los equipos seleccionados
+        if (!string.IsNullOrWhiteSpace(currentUserFullName))
+        {
+            bool isCaptainOfAny = game.GameInvitations.Any(inv =>
+                string.Equals(inv.Captain?.Trim(), currentUserFullName, StringComparison.OrdinalIgnoreCase));
+
+            if (!isCaptainOfAny)
+            {
+                messageError = "Error! You do not have permission to perform this action because you are not the captain of at least one of the selected teams.";
+                return false;
+            }
+        }
+
+        // Alternative Flow 5: Validación de campos obligatorios y condiciones
+        if (string.IsNullOrWhiteSpace(game.Name))
+        {
+            messageError = "Error! The game name is mandatory.";
+            return false;
+        }
+
+        if (gameDateTimeLocal <= DateTime.Now)
+        {
+            messageError = "Error! The game date and time must be later than today.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(game.Place) || game.Place.Trim().Length <= 5)
+        {
+            messageError = "Error! The place must have more than 5 characters.";
+            return false;
+        }
+
+        foreach (var inv in game.GameInvitations)
+        {
+            if (string.IsNullOrWhiteSpace(inv.InvitationMessage) || inv.InvitationMessage.Trim().Length <= 10)
+            {
+                messageError = $"Error! The invitation message for team '{inv.TeamName}' must have more than 10 characters.";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void OpenConfirmDialog()
+    {
+        if (ValidateBeforeSubmit())
+        {
+            showConfirmDialog = true;
+        }
+    }
+
+    private async Task SaveGame()
+    {
+        showConfirmDialog = false;
+        messageError = "";
+
+        if (!ValidateBeforeSubmit())
+        {
+            return;
+        }
+
+        try
+        {
+            // Post-condition: responsable = usuario logueado e invitaciones pendientes
+            game.ResponsibleUserName = currentUserName;
+            game.Date = new DateTimeOffset(gameDateTimeLocal);
+            foreach (var inv in game.GameInvitations!)
+            {
+                inv.InvitationAccepted = false;
+            }
+
+            var createdGame = await apiservice.CreateGameAsync(game);
+
+            // Limpiamos el estado y navegamos a DetailGame (Paso 7)
+            gameState.GameProcessed();
+            navigation.NavigateTo($"/games/detailgame?GameId={createdGame.Id}");
+        }
+        catch (ApiException<string> ex)
+        {
+            messageError = $"Error! {ex.Result}";
+            logger.LogError(ex, "Bad request while creating game: {Result}", ex.Result);
+        }
+        catch (ApiException ex)
+        {
+            messageError = "Error! Unable to create the game. Please verify the data (the game name might already exist).";
+            logger.LogError(ex, "API error while calling CreateGameAsync");
+        }
+        catch (Exception ex)
+        {
+            messageError = "Error! Could not connect to the API server.";
+            logger.LogError(ex, "Unexpected error while creating game");
+        }
+    }
+
+    private ElementReference pageRoot;
+    private IJSObjectReference? pageMotionMod;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                pageMotionMod = await JS.InvokeAsync<IJSObjectReference>("import", "./js/motion/app-pages.js");
+                await pageMotionMod.InvokeVoidAsync("initPageMotion", pageRoot);
+            }
+            catch { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (pageMotionMod != null)
+        {
+            try
+            {
+                await pageMotionMod.InvokeVoidAsync("destroyPageMotion");
+                await pageMotionMod.DisposeAsync();
+            }
+            catch { }
+        }
+    }
+}
