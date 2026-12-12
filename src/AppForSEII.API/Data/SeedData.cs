@@ -34,8 +34,8 @@ public class SeedData
         {
             SeedSports(dbContext);
             SeedReferees(dbContext);
-            SeedTeams(dbContext);
             SeedInterests(dbContext);
+            SeedTeams(dbContext);
             SeedGamesAndInvitations(dbContext);
             SeedRefereeGroupsAndAssignments(dbContext);
         }
@@ -472,7 +472,6 @@ public class SeedData
                 ("marcos@uclm.es", "Tennis", 4),
                 ("diego@uclm.es", "Tennis", 3),
                 ("carmen@uclm.es", "Tennis", 4),
-                ("raul@uclm.es", "Padel", 4),
                 ("pablo@uclm.es", "Padel", 4),
                 ("lucia@uclm.es", "Padel", 5),
                 ("alba@uclm.es", "Padel", 4),
