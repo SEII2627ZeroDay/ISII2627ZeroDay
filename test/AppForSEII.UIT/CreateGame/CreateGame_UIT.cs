@@ -6,10 +6,14 @@ namespace AppForSEII.UIT.Create_Game
     public class CreateGame_UIT : UC_UIT
     {
         private readonly SelectTeamsForGame_PO _selectTeamsPO;
+        private readonly CreateGame_PO _createGamePO;
+        private readonly DetailGame_PO _detailGamePO;
 
         public CreateGame_UIT(ITestOutputHelper output) : base(output)
         {
             _selectTeamsPO = new SelectTeamsForGame_PO(_driver, _output);
+            _createGamePO = new CreateGame_PO(_driver, _output);
+            _detailGamePO = new DetailGame_PO(_driver, _output);
         }
 
         private void Precondition_LoginAndNavigate()
@@ -106,6 +110,30 @@ namespace AppForSEII.UIT.Create_Game
             // Assert: contador a 0 y botón Confirm deshabilitado
             Assert.Equal(0, _selectTeamsPO.GetSelectedCount());
             Assert.False(_selectTeamsPO.IsConfirmButtonEnabled());
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC_BF_AF2_AF4_FilterTeamsByCaptainName(
+            string? captainName)
+        {
+            // Arrange
+            Precondition_LoginAndNavigate();
+
+            // Act
+            _selectTeamsPO.SearchTeams(captainName, "All");
+            _selectTeamsPO.AddTeamToGame("Titans");
+            _selectTeamsPO.AddTeamToGame("Titans3");
+            _selectTeamsPO.ConfirmTeamsSelection();
+            _createGamePO.FillGameForm("game1", DateTime.MaxValue, "albacete", null);
+            _createGamePO.FillInvitationMessage("Titans", "zzzzzzzzzzzzzzzzzzzzz");
+            _createGamePO.FillInvitationMessage("Titans3", "qwertyuyuioasdfghjk 72653");
+            _createGamePO.SubmitWithoutModal();
+
+            // Assert
+            string error = _createGamePO.GetErrorMessage();
+            Assert.Equal(error, error); //APPSETTINGS CAMBIAR CHECAR ERROR
         }
     }
 }

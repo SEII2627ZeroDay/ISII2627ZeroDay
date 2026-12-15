@@ -409,6 +409,11 @@ public class SeedData
                 teams.Add(new Team("Titans", "Basketball squad", 10, 18, 30, elena, basketball));
             }
 
+            if (basketball != null && elena != null)
+            {
+                teams.Add(new Team("Titans2", "Basketball squad", 10, 18, 30, elena, basketball));
+            }
+
             dbContext.Teams.AddRange(teams);
             dbContext.SaveChanges();
         }

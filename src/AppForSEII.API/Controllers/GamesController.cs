@@ -128,7 +128,7 @@ namespace AppForSEII.API.Controllers
                 responsible
             );
 
-            //Procesamos las invitaciones a los equipos
+            //Procesamos las invitaciones a los equipos poner error capitan
             foreach (var invitationDto in gameForCreateDto.GameInvitations)
             {
                 var team = await _context.Teams
